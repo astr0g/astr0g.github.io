@@ -86,4 +86,98 @@ const absurdEndings = [
   "Your atoms are 92% confused, and that’s okay."
 ];
 
-functi
+function displayMessage() {
+  const now = new Date();
+  const seed = getSeed();
+  const moonPhase = getMoonPhase();
+
+  const iChingKey = pickObjectKey(iching, seed);
+  const iChingMessage = iching[iChingKey];
+  const astroKey = pickObjectKey(astrocarto, seed + 2);
+  const astroMessage = astrocarto[astroKey];
+  const lunarMessage = lunarReflections[moonPhase] || "The moon is busy elsewhere.";
+
+  const absurd = pickMessage(absurdEndings, seed + 3);
+
+  messageContainer.innerHTML = `
+    <div>${iChingMessage}</div>
+    <div>${astroMessage}</div>
+    <div>${lunarMessage}</div>
+    <div style="margin-top:20px;font-style:italic">${absurd}</div>
+  `;
+  localStorage.setItem('lastVisitTime', now.getTime().toString());
+  breathButton.disabled = true;
+}
+
+// Breath interaction (spacebar or button hold/tap)
+function registerBreath() {
+  if (isCooldownActive()) {
+    messageContainer.textContent = "Try again after the next breath cycle.";
+    breathButton.disabled = true;
+    return;
+  }
+
+  breathCount++;
+  breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
+
+  if (breathCount >= requiredBreaths && !hasCompletedCycle) {
+    hasCompletedCycle = true;
+    displayMessage();
+  }
+}
+
+// Touch and hold
+breathButton.addEventListener('mousedown', () => {
+  if (breathHeld || hasCompletedCycle) return;
+  breathStart = Date.now();
+  breathHeld = true;
+});
+
+breathButton.addEventListener('mouseup', () => {
+  if (!breathHeld || hasCompletedCycle) return;
+  const heldDuration = Date.now() - breathStart;
+  breathHeld = false;
+  if (heldDuration >= holdThreshold) registerBreath();
+});
+
+breathButton.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  if (breathHeld || hasCompletedCycle) return;
+  breathStart = Date.now();
+  breathHeld = true;
+});
+
+breathButton.addEventListener('touchend', () => {
+  if (!breathHeld || hasCompletedCycle) return;
+  const heldDuration = Date.now() - breathStart;
+  breathHeld = false;
+  if (heldDuration >= holdThreshold) registerBreath();
+});
+
+// Spacebar support
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !breathHeld && !hasCompletedCycle) {
+    breathStart = Date.now();
+    breathHeld = true;
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('keyup', (e) => {
+  if (e.code === 'Space' && breathHeld && !hasCompletedCycle) {
+    const heldDuration = Date.now() - breathStart;
+    breathHeld = false;
+    if (heldDuration >= holdThreshold) registerBreath();
+    e.preventDefault();
+  }
+});
+
+// Check cooldown
+if (isCooldownActive()) {
+  messageContainer.textContent = "Breath cycle completed. Come back later.";
+  breathButton.disabled = true;
+} else {
+  messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
+  breathButton.disabled = false;
+  breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
+}

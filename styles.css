@@ -1,22 +1,32 @@
 /* styles.css */
 
-body {
+html, body {
+  height: 100%;
+  margin: 0;
+  background-color: #fff;
+  color: #222;
   font-family: 'Georgia', serif;
   font-weight: 400;
   font-size: 1.3em;
-  max-width: 600px;
   line-height: 1.6;
-  text-align: center;
-  margin: 0 auto;
-  padding: 2em 1em;
-  color: #222;
   user-select: none;
-  background-color: #fff;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* vertical center */
+  align-items: center;     /* horizontal center */
+  padding: 2em 1em;
+  text-align: center;
+  min-height: 100vh;
+  box-sizing: border-box;
 }
 
 #message-container {
   white-space: pre-wrap;
-  margin: 20px auto;
+  max-width: 600px;
+  margin: 20px 0;
 }
 
 #breath-button {
@@ -32,6 +42,7 @@ body {
   box-shadow: 0 5px 15px rgba(85, 108, 214, 0.3);
   transition: background-color 0.3s ease;
   user-select: none;
+  margin: 10px 0;
 }
 
 #breath-button:hover,

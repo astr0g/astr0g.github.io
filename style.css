@@ -17,10 +17,12 @@ body {
 }
 
 #message-container {
-  background-color: #757575;
-  color: #f3f3f3;
-  opacity: 75%;
-  border-radius: 15%;
+  background-color: #bdbdbd;
+  color: #eee;
+  width: 450px;
+  height: auto;
+  opacity: .75;
+  border-radius: 50%;
   font-size: 1.2rem;
   margin-bottom: 20px;
 }
@@ -33,8 +35,7 @@ button {
   width: 90px;
   height: 90px;
   border-radius: 50%;
-  transition: transform 8s ease-in-out;
-
+  transition: transform 4s ease-in-out;
 }
 
 #breath-visual {

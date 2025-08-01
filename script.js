@@ -3,7 +3,7 @@ const totalBreaths = 3;
 let isBreathing = false;
 let breathInterval;
 
-const breathButton = document.getElementById('breath-button');
+const circle = document.getElementById('breath-circle');
 const breathCountDisplay = document.getElementById('breath-count');
 const messageContainer = document.getElementById('message-container');
 const resetButton = document.getElementById('reset-button');
@@ -37,7 +37,8 @@ function resetBreathCycle() {
   isBreathing = false;
   clearInterval(breathInterval);
   updateBreathVisual();
-  messageContainer.textContent = "Begin again. Breathe.";
+  messageContainer.textContent = "Tap or click the circle. Breathe slowly, three times.";
+  circle.classList.remove("breathing");
 }
 
 function getLunarPhase() {
@@ -79,6 +80,9 @@ function startBreathCycle() {
   isBreathing = true;
 
   breathInterval = setInterval(() => {
+    circle.classList.add("breathing");
+    setTimeout(() => circle.classList.remove("breathing"), 2000);
+
     breathCount++;
     updateBreathVisual();
 
@@ -87,12 +91,18 @@ function startBreathCycle() {
       const finalMessage = getFinalMessage();
       messageContainer.textContent = finalMessage;
     }
-  }, 4000); // ~4 seconds per breath
+  }, 4000);
 }
 
-breathButton.addEventListener('click', startBreathCycle);
+// Listen to both click and touchstart for mobile compatibility
+circle.addEventListener('click', startBreathCycle);
+circle.addEventListener('touchstart', (e) => {
+  e.preventDefault(); // prevent double tap zoom
+  startBreathCycle();
+}, { passive: false });
+
 resetButton.addEventListener('click', resetBreathCycle);
 
 loadJSONData().then(() => {
-  messageContainer.textContent = "Press the button and breathe slowly.";
+  messageContainer.textContent = "Tap or click the circle. Breathe slowly, three times.";
 });

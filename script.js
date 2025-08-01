@@ -6,7 +6,7 @@ let breathStart = null;
 let breathCount = 0;
 const breathTarget = 12;
 const minHoldDuration = 1500; // ms
-const cooldownMinutes = 24;
+const cooldownMinutes = .02; // 24 
 const cooldownMs = cooldownMinutes * 60 * 1000;
 const localStorageKey = "lastBreathCycleTime";
 

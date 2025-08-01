@@ -1,3 +1,44 @@
+body {
+  font-family: sans-serif;
+  background-color: #f8f8f8;
+  color: #222;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  margin: 0;
+}
+
+#container {
+  text-align: center;
+  max-width: 500px;
+  padding: 20px;
+}
+
+#message-container {
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+}
+
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+#breath-visual {
+  margin-top: 30px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-color: #cce5ff;
+  opacity: 0.8;
+  transition: transform 4s ease-in-out;
+  margin-left: auto;
+  margin-right: auto;
+}
 /* Reset some default margins/paddings */
 * {
   box-sizing: border-box;

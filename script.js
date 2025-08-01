@@ -1,112 +1,101 @@
-// script.js
-
 let breathCount = 0;
-let breathThreshold = 12;
-let breathButton = document.getElementById("breath-button");
-let resetButton = document.getElementById("reset-button");
-let messageContainer = document.getElementById("message-container");
-let breathDisplay = document.getElementById("breath-count");
-let isHolding = false;
-let holdStart = 0;
+const totalBreaths = 3;
 
-resetButton.style.display = "none";
+const messageContainer = document.getElementById('message-container');
+const startButton = document.getElementById('start-button');
+const resetButton = document.getElementById('reset-button');
+const breathVisual = document.getElementById('breath-visual');
 
-// Seeded random generator
-function seededRandom(seed) {
-  const x = Math.sin(seed) * 10000;
-  return x - Math.floor(x);
+let lunarMessages, astroMessages, absurdMessages;
+
+async function loadJSON(file) {
+  const response = await fetch(file);
+  return await response.json();
 }
 
-// Moon phase logic
-function getMoonPhase() {
-  const moonNames = [
-    "new_moon", "waxing_crescent", "first_quarter", "waxing_gibbous",
-    "full_moon", "waning_gibbous", "last_quarter", "waning_crescent"
-  ];
+async function loadAllMessages() {
+  lunarMessages = await loadJSON('lunar.json');
+  astroMessages = await loadJSON('astrocart.json');
+  absurdMessages = await loadJSON('absurd.json');
+}
+
+function getMoonPhaseLabel() {
   const now = new Date();
-  const lp = 2551443; // lunar period in seconds
-  const new_moon = new Date(1970, 0, 7, 20, 35, 0);
-  const phase = ((now.getTime() - new_moon.getTime()) / 1000) % lp;
-  const index = Math.floor((phase / lp) * moonNames.length);
-  return moonNames[index];
+  const synodicMonth = 29.53058867;
+  const newMoon = new Date('2025-07-21T18:17:00Z'); // adjust to a known new moon
+  const daysSince = (now - newMoon) / (1000 * 60 * 60 * 24);
+  const currentPhase = (daysSince % synodicMonth) / synodicMonth;
+
+  if (currentPhase < 0.0625 || currentPhase >= 0.9375) return 'new_moon';
+  if (currentPhase < 0.1875) return 'waxing_crescent';
+  if (currentPhase < 0.3125) return 'first_quarter';
+  if (currentPhase < 0.4375) return 'waxing_gibbous';
+  if (currentPhase < 0.5625) return 'full_moon';
+  if (currentPhase < 0.6875) return 'waning_gibbous';
+  if (currentPhase < 0.8125) return 'last_quarter';
+  return 'waning_crescent';
 }
 
-function pickFromArray(array, seed) {
-  const index = Math.floor(seededRandom(seed) * array.length);
-  return array[index];
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
 }
 
-async function loadJSON(filename) {
-  const response = await fetch(filename);
-  return response.json();
+function pickRandomKey(obj) {
+  const keys = Object.keys(obj);
+  return keys[Math.floor(Math.random() * keys.length)];
 }
 
-async function displayMessage() {
-  const now = new Date();
-  const seed = now.getHours() + now.getDate();
-  const moonPhase = getMoonPhase();
-
-  try {
-    const [lunarData, astroData, absurdData] = await Promise.all([
-      loadJSON("lunar.json"),
-      loadJSON("astrocart.json"),
-      loadJSON("absurd.json")
-    ]);
-
-    const lunarMessages = lunarData[moonPhase]?.aligned || ["The moon is busy elsewhere."];
-    const astroKeys = Object.keys(astroData);
-    const astroKey = pickFromArray(astroKeys, seed + 1);
-    const astroHint = astroData[astroKey].hint || "";
-    const absurdMessage = pickFromArray(absurdData.absurd_reflections, seed + 2);
-
-    const lunarLine = pickFromArray(lunarMessages, seed);
-    const fullMessage = `${lunarLine}<br>${astroHint}<br>${absurdMessage}`;
-
-    messageContainer.innerHTML = fullMessage;
-    resetButton.style.display = "inline-block";
-  } catch (e) {
-    console.error("Failed to load messages:", e);
-    messageContainer.innerHTML = "The cosmos sneezed. Try again.";
-  }
-}
-
-function resetCycle() {
+function startBreathCycle() {
   breathCount = 0;
-  breathDisplay.innerText = "";
-  messageContainer.innerText = "Hold spacebar or tap & hold with each breath";
-  resetButton.style.display = "none";
+  messageContainer.textContent = 'Breathe in...';
+  startButton.style.display = 'none';
+  resetButton.style.display = 'none';
+  doBreath();
 }
 
-function handleBreathEvent(start) {
-  if (start && !isHolding) {
-    isHolding = true;
-    holdStart = Date.now();
-  } else if (!start && isHolding) {
-    isHolding = false;
-    const holdDuration = Date.now() - holdStart;
-    if (holdDuration > 400) {
-      breathCount++;
-      breathDisplay.innerText = `Breaths: ${breathCount}`;
-      if (breathCount >= breathThreshold) {
-        displayMessage();
-      }
-    }
+function doBreath() {
+  if (breathCount >= totalBreaths) {
+    displayMessages();
+    return;
   }
+
+  // Animate breath visual
+  breathVisual.style.transform = 'scale(1.5)';
+  messageContainer.textContent = 'Breathe in...';
+  setTimeout(() => {
+    breathVisual.style.transform = 'scale(1)';
+    messageContainer.textContent = 'Breathe out...';
+    setTimeout(() => {
+      breathCount++;
+      doBreath();
+    }, 4000); // out
+  }, 4000); // in
 }
 
-// Mouse/touch
-breathButton.addEventListener("mousedown", () => handleBreathEvent(true));
-breathButton.addEventListener("mouseup", () => handleBreathEvent(false));
-breathButton.addEventListener("touchstart", () => handleBreathEvent(true));
-breathButton.addEventListener("touchend", () => handleBreathEvent(false));
+function displayMessages() {
+  const moonPhase = getMoonPhaseLabel();
+  const lunarMsg = pickRandom(lunarMessages[moonPhase].aligned);
+  const astroKey = pickRandomKey(astroMessages);
+  const astroHint = astroMessages[astroKey].hint;
+  const absurd = pickRandom(absurdMessages.absurd_reflections);
 
-// Keyboard
-document.addEventListener("keydown", (e) => {
-  if (e.code === "Space") handleBreathEvent(true);
-});
-document.addEventListener("keyup", (e) => {
-  if (e.code === "Space") handleBreathEvent(false);
+  messageContainer.innerHTML = `
+    <div>${lunarMsg}</div>
+    <div style="margin-top: 10px;">${astroHint}</div>
+    <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
+  `;
+
+  resetButton.style.display = 'inline-block';
+}
+
+resetButton.addEventListener('click', () => {
+  messageContainer.textContent = 'Click start to begin your 3 breaths';
+  resetButton.style.display = 'none';
+  startButton.style.display = 'inline-block';
 });
 
-// Reset
-resetButton.addEventListener("click", resetCycle);
+startButton.addEventListener('click', () => {
+  startBreathCycle();
+});
+
+loadAllMessages();

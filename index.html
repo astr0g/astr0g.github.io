@@ -2,17 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Breath Portal</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Breath Loop</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
-    <div id="message-container">Hold spacebar or tap & hold with each breath</div>
-    <div id="breath-count">Breaths: 0/12</div>
-    <button id="breath-button">Hold Breath</button>
-    <!-- Reset button will be added via JS -->
-  </div>
+  <div id="message-container">Hold spacebar or tap & hold with each breath</div>
+  <button id="breath-button">Hold spacebar / Tap & Hold</button>
+  <div id="breath-count"></div>
+  <button id="reset-button" style="margin-top:20px;">Reset</button>
+
   <script src="script.js"></script>
 </body>
 </html>

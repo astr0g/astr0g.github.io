@@ -3,49 +3,31 @@ let hasCompletedCycle = false;
 let lastVisitTime = localStorage.getItem('lastVisitTime');
 let breathStart = null;
 let breathHeld = false;
-let holdThreshold = 500; // Minimum hold duration in ms
-let cooldownMinutes = 24;
+const holdThreshold = 500; // Minimum hold duration ms
+const cooldownMinutes = 24;
 const requiredBreaths = 12;
 
 const messageContainer = document.getElementById("message-container");
 const breathButton = document.getElementById("breath-button");
 const breathCountDisplay = document.getElementById("breath-count");
+const resetButton = document.createElement('button');
+resetButton.textContent = 'Reset';
+resetButton.style.marginTop = '20px';
+resetButton.style.padding = '8px 16px';
+resetButton.style.fontSize = '1em';
+resetButton.style.borderRadius = '8px';
+resetButton.style.border = '1px solid #ccc';
+resetButton.style.background = '#eee';
+resetButton.style.cursor = 'pointer';
+resetButton.style.display = 'none'; // hidden initially
+document.body.appendChild(resetButton);
 
-let iching = {};
-let astrocarto = {};
-let lunarReflections = {};
-let absurdReflections = [];
+let iching = null;
+let astrocarto = null;
+let lunarReflections = null;
+let absurdEndings = null;
 
-async function loadData() {
-  try {
-    const ichingResponse = await fetch('iching.json');
-    iching = await ichingResponse.json();
-
-    const astroResponse = await fetch('astrocarto.json');
-    astrocarto = await astroResponse.json();
-
-    const lunarResponse = await fetch('lunar.json');
-    lunarReflections = await lunarResponse.json();
-
-    const absurdResponse = await fetch('absurd.json');
-    const absurdData = await absurdResponse.json();
-    absurdReflections = absurdData.absurd_reflections || [];
-
-    if (isCooldownActive()) {
-      messageContainer.textContent = "Breath cycle completed. Come back later.";
-      breathButton.disabled = true;
-      breathCountDisplay.textContent = '';
-    } else {
-      messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
-      breathButton.disabled = false;
-      breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
-    }
-  } catch (e) {
-    messageContainer.textContent = "Error loading data.";
-    breathButton.disabled = true;
-    console.error(e);
-  }
-}
+// Helper functions
 
 function isCooldownActive() {
   const now = Date.now();
@@ -92,46 +74,56 @@ function pickObjectKey(obj, seed) {
   return keys[index];
 }
 
-function pickAbsurdReflection(seed) {
-  if (absurdReflections.length === 0) return "The universe is silent.";
-  const index = Math.floor(seededRandom(seed) * absurdReflections.length);
-  return absurdReflections[index];
-}
-
 function displayMessage() {
   const now = new Date();
   const seed = getSeed();
-  const moonPhaseKey = getMoonPhase();
+  const moonPhase = getMoonPhase();
 
-  // Pick I Ching entry
+  // Pick I Ching hexagram key and message
   const iChingKey = pickObjectKey(iching, seed);
-  const iChingEntry = iching[iChingKey] || { name: "Unknown", direction: "" };
-  const iChingMessage = `${iChingEntry.name}: ${iChingEntry.direction}`;
+  const iChingObj = iching[iChingKey];
+  const iChingMessage = iChingObj ? `${iChingObj.name}: ${iChingObj.direction}` : "Awaiting cosmic insight...";
 
-  // Pick Astrocarto entry
+  // Pick astrocartography hint and absurd
   const astroKey = pickObjectKey(astrocarto, seed + 2);
-  const astroEntry = astrocarto[astroKey.toLowerCase()] || { hint: "The stars are quiet.", absurd: "" };
-  const astroMessage = astroEntry.hint;
+  const astroObj = astrocarto[astroKey];
+  const astroMessage = astroObj ? astroObj.hint : "Stars whisper in silence.";
 
-  // Lunar message (array of aligned messages)
-  const lunarEntry = lunarReflections[moonPhaseKey];
-  const lunarAligned = lunarEntry && lunarEntry.aligned ? pickMessage(lunarEntry.aligned, seed + 1) : "The moon is busy elsewhere.";
+  // Pick lunar aligned message array and pick one
+  const lunarObj = lunarReflections[moonPhase];
+  const lunarMessage = lunarObj && lunarObj.aligned
+    ? pickMessage(lunarObj.aligned, seed + 5)
+    : "The moon is busy elsewhere.";
 
-  // Absurd reflection
-  const absurd = pickAbsurdReflection(seed + 3);
+  // Pick absurd ending
+  const absurd = absurdEndings && absurdEndings.absurd_reflections
+    ? pickMessage(absurdEndings.absurd_reflections, seed + 7)
+    : "The void giggles softly.";
 
   messageContainer.innerHTML = `
-    <div style="text-align:center; margin-bottom:8px;">${iChingMessage}</div>
-    <div style="text-align:center; margin-bottom:8px;">${astroMessage}</div>
-    <div style="text-align:center; margin-bottom:20px;">${lunarAligned}</div>
-    <div style="text-align:center; font-style: italic; color: #555;">${absurd}</div>
+    <div style="margin-bottom:10px;">${iChingMessage}</div>
+    <div style="margin-bottom:10px;">${astroMessage}</div>
+    <div style="margin-bottom:10px;">${lunarMessage}</div>
+    <div style="margin-top:20px;font-style:italic;color:#666;">${absurd}</div>
   `;
 
   localStorage.setItem('lastVisitTime', now.getTime().toString());
   breathButton.disabled = true;
-  breathCountDisplay.textContent = '';
+  resetButton.style.display = 'inline-block';
 }
 
+function resetCycle() {
+  breathCount = 0;
+  hasCompletedCycle = false;
+  breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
+  messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
+  breathButton.disabled = false;
+  resetButton.style.display = 'none';
+  lastVisitTime = null;
+  localStorage.removeItem('lastVisitTime');
+}
+
+// Breath interaction (spacebar or button hold/tap)
 function registerBreath() {
   if (isCooldownActive()) {
     messageContainer.textContent = "Try again after the next breath cycle.";
@@ -148,79 +140,93 @@ function registerBreath() {
   }
 }
 
-function resetCycle() {
-  breathCount = 0;
-  hasCompletedCycle = false;
-  messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
-  breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
-  breathButton.disabled = false;
-  lastVisitTime = null;
-  localStorage.removeItem('lastVisitTime');
-}
-
-// Breath interaction (spacebar or button hold/tap)
-breathButton.addEventListener('mousedown', () => {
-  if (breathHeld || hasCompletedCycle) return;
-  breathStart = Date.now();
-  breathHeld = true;
-});
-
-breathButton.addEventListener('mouseup', () => {
-  if (!breathHeld || hasCompletedCycle) return;
-  const heldDuration = Date.now() - breathStart;
-  breathHeld = false;
-  if (heldDuration >= holdThreshold) registerBreath();
-});
-
-breathButton.addEventListener('touchstart', (e) => {
-  e.preventDefault();
-  if (breathHeld || hasCompletedCycle) return;
-  breathStart = Date.now();
-  breathHeld = true;
-});
-
-breathButton.addEventListener('touchend', () => {
-  if (!breathHeld || hasCompletedCycle) return;
-  const heldDuration = Date.now() - breathStart;
-  breathHeld = false;
-  if (heldDuration >= holdThreshold) registerBreath();
-});
-
-// Spacebar support
-document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !breathHeld && !hasCompletedCycle) {
+function setupBreathListeners() {
+  // Touch and hold
+  breathButton.addEventListener('mousedown', () => {
+    if (breathHeld || hasCompletedCycle) return;
     breathStart = Date.now();
     breathHeld = true;
-    e.preventDefault();
-  }
-});
+  });
 
-document.addEventListener('keyup', (e) => {
-  if (e.code === 'Space' && breathHeld && !hasCompletedCycle) {
+  breathButton.addEventListener('mouseup', () => {
+    if (!breathHeld || hasCompletedCycle) return;
     const heldDuration = Date.now() - breathStart;
     breathHeld = false;
     if (heldDuration >= holdThreshold) registerBreath();
+  });
+
+  breathButton.addEventListener('touchstart', (e) => {
     e.preventDefault();
+    if (breathHeld || hasCompletedCycle) return;
+    breathStart = Date.now();
+    breathHeld = true;
+  });
+
+  breathButton.addEventListener('touchend', () => {
+    if (!breathHeld || hasCompletedCycle) return;
+    const heldDuration = Date.now() - breathStart;
+    breathHeld = false;
+    if (heldDuration >= holdThreshold) registerBreath();
+  });
+
+  // Spacebar support
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !breathHeld && !hasCompletedCycle) {
+      breathStart = Date.now();
+      breathHeld = true;
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && breathHeld && !hasCompletedCycle) {
+      const heldDuration = Date.now() - breathStart;
+      breathHeld = false;
+      if (heldDuration >= holdThreshold) registerBreath();
+      e.preventDefault();
+    }
+  });
+}
+
+resetButton.addEventListener('click', resetCycle);
+
+// Load JSON data asynchronously
+async function loadJsonData() {
+  try {
+    const ichingResp = await fetch('iching.json');
+    iching = await ichingResp.json();
+
+    const astroResp = await fetch('astrocarto.json');
+    astrocarto = await astroResp.json();
+
+    const lunarResp = await fetch('lunar.json');
+    lunarReflections = await lunarResp.json();
+
+    const absurdResp = await fetch('absurd.json');
+    absurdEndings = await absurdResp.json();
+
+    initUI();
+  } catch (e) {
+    messageContainer.textContent = 'Error loading messages. Please try again later.';
+    breathButton.disabled = true;
+    console.error('Failed to load JSON:', e);
   }
-});
+}
 
-// Reset button creation and event
-const resetButton = document.createElement('button');
-resetButton.id = 'reset-button';
-resetButton.textContent = 'Reset Cycle';
-resetButton.style.marginTop = '15px';
-resetButton.style.padding = '8px 16px';
-resetButton.style.fontSize = '1em';
-resetButton.style.borderRadius = '8px';
-resetButton.style.cursor = 'pointer';
-resetButton.style.border = '1px solid #ccc';
-resetButton.style.background = '#f0f0f0';
+function initUI() {
+  if (isCooldownActive()) {
+    messageContainer.textContent = "Breath cycle completed. Come back later.";
+    breathButton.disabled = true;
+    resetButton.style.display = 'inline-block';
+  } else {
+    breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
+    messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
+    breathButton.disabled = false;
+    resetButton.style.display = 'none';
+  }
 
-resetButton.addEventListener('click', () => {
-  resetCycle();
-});
+  setupBreathListeners();
+}
 
-document.body.appendChild(resetButton);
-
-// Initial load
-loadData();
+// Start
+loadJsonData();

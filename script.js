@@ -59,7 +59,7 @@ function pickRandomKey(obj) {
 function startBreathCycle() {
   breathCount = 0;
   messageContainer.textContent = 'Breathe in...';
-  //startButton.style.display = 'none';
+  startButton.style.display = 'none';
   resetButton.style.display = 'none';
   doBreath();
 }
@@ -70,12 +70,10 @@ function doBreath() {
     return;
   }
 
-  //breathVisual.style.transform = 'scale(1.5)';
-  startButton.style.transform = 'scale(1.5)';
+  breathVisual.style.transform = 'scale(1.5)';
   messageContainer.textContent = 'Breathe in...';
   setTimeout(() => {
-    //breathVisual.style.transform = 'scale(1)';
-    startButton.style.transform = 'scale(1)';
+    breathVisual.style.transform = 'scale(1)';
     messageContainer.textContent = 'Breathe out...';
     setTimeout(() => {
       breathCount++;
@@ -106,7 +104,7 @@ function displayMessages() {
 }
 
 resetButton.addEventListener('click', () => {
-  messageContainer.textContent = 'Clear to Begin';
+  messageContainer.textContent = 'Clearing Breath to Begin';
   resetButton.style.display = 'none';
   startButton.style.display = 'inline-block';
 });

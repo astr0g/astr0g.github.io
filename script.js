@@ -11,6 +11,13 @@ const messageContainer = document.getElementById("message-container");
 const breathButton = document.getElementById("breath-button");
 const breathCountDisplay = document.getElementById("breath-count");
 
+// Create reset button
+const resetButton = document.createElement("button");
+resetButton.id = "reset-button";
+resetButton.textContent = "Reset";
+resetButton.style.display = "none";
+document.body.appendChild(resetButton);
+
 function isCooldownActive() {
   const now = Date.now();
   if (!lastVisitTime) return false;
@@ -56,12 +63,11 @@ function pickObjectKey(obj, seed) {
   return keys[index];
 }
 
-// Sample message banks (should be loaded externally later)
 const iching = {
   "䷀": "Creative force stirs within stillness.",
   "䷁": "Receptive ground waits for intention.",
   "䷂": "Difficulty at the beginning holds potential.",
-  // ... up to 64
+  // ... fill in all 64 hexagrams as needed
 };
 
 const astrocarto = {
@@ -96,7 +102,6 @@ function displayMessage() {
   const astroKey = pickObjectKey(astrocarto, seed + 2);
   const astroMessage = astrocarto[astroKey];
   const lunarMessage = lunarReflections[moonPhase] || "The moon is busy elsewhere.";
-
   const absurd = pickMessage(absurdEndings, seed + 3);
 
   messageContainer.innerHTML = `
@@ -106,10 +111,10 @@ function displayMessage() {
     <div style="margin-top:20px;font-style:italic">${absurd}</div>
   `;
   localStorage.setItem('lastVisitTime', now.getTime().toString());
-  breathButton.disabled = true;
+  breathButton.style.display = "none";
+  resetButton.style.display = "inline-block";
 }
 
-// Breath interaction (spacebar or button hold/tap)
 function registerBreath() {
   if (isCooldownActive()) {
     messageContainer.textContent = "Try again after the next breath cycle.";
@@ -117,24 +122,42 @@ function registerBreath() {
     return;
   }
 
+  if (hasCompletedCycle) {
+    displayMessage();
+    return;
+  }
+
   breathCount++;
   breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
 
-  if (breathCount >= requiredBreaths && !hasCompletedCycle) {
+  if (breathCount >= requiredBreaths) {
     hasCompletedCycle = true;
-    displayMessage();
+    breathButton.textContent = "Reveal Message";
   }
 }
 
-// Touch and hold
+// Reset logic
+resetButton.addEventListener("click", () => {
+  localStorage.removeItem("lastVisitTime");
+  breathCount = 0;
+  hasCompletedCycle = false;
+  breathButton.textContent = "Hold Breath";
+  breathButton.disabled = false;
+  breathButton.style.display = "inline-block";
+  resetButton.style.display = "none";
+  breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
+  messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
+});
+
+// Button interaction
 breathButton.addEventListener('mousedown', () => {
-  if (breathHeld || hasCompletedCycle) return;
+  if (breathHeld) return;
   breathStart = Date.now();
   breathHeld = true;
 });
 
 breathButton.addEventListener('mouseup', () => {
-  if (!breathHeld || hasCompletedCycle) return;
+  if (!breathHeld) return;
   const heldDuration = Date.now() - breathStart;
   breathHeld = false;
   if (heldDuration >= holdThreshold) registerBreath();
@@ -142,13 +165,12 @@ breathButton.addEventListener('mouseup', () => {
 
 breathButton.addEventListener('touchstart', (e) => {
   e.preventDefault();
-  if (breathHeld || hasCompletedCycle) return;
+  if (breathHeld) return;
   breathStart = Date.now();
   breathHeld = true;
 });
 
 breathButton.addEventListener('touchend', () => {
-  if (!breathHeld || hasCompletedCycle) return;
   const heldDuration = Date.now() - breathStart;
   breathHeld = false;
   if (heldDuration >= holdThreshold) registerBreath();
@@ -156,7 +178,7 @@ breathButton.addEventListener('touchend', () => {
 
 // Spacebar support
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !breathHeld && !hasCompletedCycle) {
+  if (e.code === 'Space' && !breathHeld) {
     breathStart = Date.now();
     breathHeld = true;
     e.preventDefault();
@@ -164,7 +186,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('keyup', (e) => {
-  if (e.code === 'Space' && breathHeld && !hasCompletedCycle) {
+  if (e.code === 'Space' && breathHeld) {
     const heldDuration = Date.now() - breathStart;
     breathHeld = false;
     if (heldDuration >= holdThreshold) registerBreath();
@@ -172,7 +194,7 @@ document.addEventListener('keyup', (e) => {
   }
 });
 
-// Check cooldown
+// On load
 if (isCooldownActive()) {
   messageContainer.textContent = "Breath cycle completed. Come back later.";
   breathButton.disabled = true;

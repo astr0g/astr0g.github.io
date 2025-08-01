@@ -1,97 +1,102 @@
-// script.js
-
+const button = document.getElementById('breath-button');
+const messageContainer = document.getElementById('message-container');
+const breathCountDisplay = document.getElementById('breath-count');
 let breathCount = 0;
-let isBreathing = false;
-let breathStartTime = null;
-let hasDrawn = false;
-const lockoutPeriod = 24 * 60 * 1000; // 24 minutes
-const lastBreathKey = "lastBreathTimestamp";
+const targetBreaths = 12;
+let held = false;
+let lockoutKey = 'lastVisitTime';
 
-const breathButton = document.getElementById("breath-button");
-const messageContainer = document.getElementById("message-container");
-const breathCountDisplay = document.getElementById("breath-count");
-
-// Simple message set (you can expand this later)
-const messages = [
-  "You are already here.",
-  "The sky is not asking questions.",
-  "Nothing is missing. Not even the breath.",
-  "The stone knows it is not the mountain.",
-  "Today is not a day to think clearly.",
-  "You blinked. The universe blinked back.",
-  "Inhale. Forget. Exhale. Forgive.",
-  "One more breath and you're back where you started."
-];
-
-function getRandomMessage() {
-  const i = Math.floor(Math.random() * messages.length);
-  return messages[i];
+async function fetchMessages() {
+  const response = await fetch('messages.json');
+  const data = await response.json();
+  return data;
 }
 
-// Lockout check
-const now = Date.now();
-const lastTimestamp = localStorage.getItem(lastBreathKey);
-if (lastTimestamp && now - parseInt(lastTimestamp) < lockoutPeriod) {
-  disableInteraction();
-} else {
-  enableInteraction();
+function getElapsedMinutes() {
+  const last = localStorage.getItem(lockoutKey);
+  if (!last) return Infinity;
+  const diff = (Date.now() - parseInt(last)) / 60000;
+  return diff;
 }
 
-// Enable button + event listeners
-function enableInteraction() {
-  breathButton.disabled = false;
-  breathCountDisplay.textContent = "Begin by holding spacebar or tapping the button as you breathe.";
-
-  // SPACEBAR breath detection
-  window.addEventListener("keydown", (e) => {
-    if (e.code === "Space" && !isBreathing && !hasDrawn) {
-      isBreathing = true;
-      breathStartTime = Date.now();
-      breathButton.classList.add("active");
-    }
-  });
-
-  window.addEventListener("keyup", (e) => {
-    if (e.code === "Space" && isBreathing && !hasDrawn) {
-      isBreathing = false;
-      const duration = Date.now() - breathStartTime;
-      if (duration > 300) countBreath();
-      breathButton.classList.remove("active");
-    }
-  });
-
-  // TOUCH / TAP breath detection (mobile)
-  breathButton.addEventListener("touchstart", (e) => {
-    if (!isBreathing && !hasDrawn) {
-      isBreathing = true;
-      breathStartTime = Date.now();
-    }
-  });
-
-  breathButton.addEventListener("touchend", (e) => {
-    if (isBreathing && !hasDrawn) {
-      isBreathing = false;
-      const duration = Date.now() - breathStartTime;
-      if (duration > 300) countBreath();
-    }
-  });
+function isCycleLocked() {
+  return getElapsedMinutes() < 24;
 }
 
-function disableInteraction() {
-  breathButton.disabled = true;
-  messageContainer.textContent = "You've already drawn this breath. Wait until the next breath cycle (~24 min).";
-  breathCountDisplay.textContent = "";
+function lockCycle() {
+  localStorage.setItem(lockoutKey, Date.now().toString());
 }
 
-function countBreath() {
-  breathCount++;
-  breathCountDisplay.textContent = `Breath count: ${breathCount}`;
+function displayOracle(messages) {
+  const aligned = messages.aligned[Math.floor(Math.random() * messages.aligned.length)];
+  const absurd = messages.absurd[Math.floor(Math.random() * messages.absurd.length)];
+  messageContainer.innerText = `${aligned}\n\n${absurd}`;
+}
 
-  if (breathCount >= 12 && !hasDrawn) {
-    hasDrawn = true;
-    const msg = getRandomMessage();
-    messageContainer.innerHTML = `${msg}<br/><br/><em>(You may return after the breath cycle completes.)</em>`;
-    localStorage.setItem(lastBreathKey, Date.now().toString());
-    breathButton.disabled = true;
+function handleCompleteCycle(messages) {
+  displayOracle(messages);
+  lockCycle();
+  button.disabled = true;
+  button.innerText = 'Come back later';
+  breathCountDisplay.innerText = '';
+}
+
+function updateBreathCount() {
+  breathCountDisplay.innerText = `Breaths: ${breathCount}/${targetBreaths}`;
+}
+
+function handleBreath(messages) {
+  if (isCycleLocked()) {
+    messageContainer.innerText = 'You’re within a breath cycle.\nCome back after 24 minutes.';
+    return;
+  }
+
+  if (breathCount < targetBreaths) {
+    breathCount++;
+    updateBreathCount();
+    if (breathCount === targetBreaths) {
+      handleCompleteCycle(messages);
+    }
   }
 }
+
+function init(messages) {
+  button.addEventListener('mousedown', () => held = true);
+  button.addEventListener('mouseup', () => {
+    if (held) {
+      handleBreath(messages);
+      held = false;
+    }
+  });
+
+  // Touch
+  button.addEventListener('touchstart', () => held = true);
+  button.addEventListener('touchend', () => {
+    if (held) {
+      handleBreath(messages);
+      held = false;
+    }
+  });
+
+  // Spacebar
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !held) {
+      held = true;
+    }
+  });
+
+  document.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && held) {
+      handleBreath(messages);
+      held = false;
+    }
+  });
+
+  if (isCycleLocked()) {
+    button.disabled = true;
+    messageContainer.innerText = 'You’re within a breath cycle.\nCome back after 24 minutes.';
+    button.innerText = 'Come back later';
+  }
+}
+
+fetchMessages().then(init);

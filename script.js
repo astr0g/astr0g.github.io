@@ -23,7 +23,7 @@ async function loadAllMessages() {
     astroMessages = await loadJSON('astrocart.json');
     absurdMessages = await loadJSON('absurd.json');
     startButton.disabled = false; // Enable once all loaded
-    messageContainer.textContent = 'Click start to begin your 3 breaths';
+    messageContainer.textContent = 'Clearing Breath to Begin';
   } catch (error) {
     messageContainer.textContent = 'Error loading messages. Try again later.';
     console.error('Error loading JSON files:', error);
@@ -59,7 +59,7 @@ function pickRandomKey(obj) {
 function startBreathCycle() {
   breathCount = 0;
   messageContainer.textContent = 'Breathe in...';
-  startButton.style.display = 'none';
+  //startButton.style.display = 'none';
   resetButton.style.display = 'none';
   doBreath();
 }
@@ -70,10 +70,12 @@ function doBreath() {
     return;
   }
 
-  breathVisual.style.transform = 'scale(1.5)';
+  //breathVisual.style.transform = 'scale(1.5)';
+  startButton.style.transform = 'scale(1.5)';
   messageContainer.textContent = 'Breathe in...';
   setTimeout(() => {
-    breathVisual.style.transform = 'scale(1)';
+    //breathVisual.style.transform = 'scale(1)';
+    startButton.style.transform = 'scale(1)';
     messageContainer.textContent = 'Breathe out...';
     setTimeout(() => {
       breathCount++;
@@ -104,7 +106,7 @@ function displayMessages() {
 }
 
 resetButton.addEventListener('click', () => {
-  messageContainer.textContent = 'Click start to begin your 3 breaths';
+  messageContainer.textContent = 'Clear to Begin';
   resetButton.style.display = 'none';
   startButton.style.display = 'inline-block';
 });

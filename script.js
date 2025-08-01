@@ -47,7 +47,7 @@ function updateBreathCount() {
 
 function handleBreath(messages) {
   if (isCycleLocked()) {
-    messageContainer.innerText = 'You’re within a breath cycle.\nCome back after 24 minutes.';
+    messageContainer.innerText = 'You are within a breath polarity cycle.\nCome back after 24 minutes.';
     return;
   }
 
@@ -94,7 +94,7 @@ function init(messages) {
 
   if (isCycleLocked()) {
     button.disabled = true;
-    messageContainer.innerText = 'You’re within a breath cycle.\nCome back after 24 minutes.';
+    messageContainer.innerText = 'You are within a breath polarity cycle.\nCome back after 24 minutes.';
     button.innerText = 'Come back later';
   }
 }

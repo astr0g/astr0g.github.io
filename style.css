@@ -17,24 +17,24 @@ body {
 }
 
 #message-container {
-  font-size: 1.5rem;
-  margin-bottom: 30px;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
 }
 
 button {
-  padding: 15px 30px;
-  margin: 150px;
-  font-size: 1.2rem;
+  padding: 10px 20px;
+  margin: 10px;
+  font-size: 1rem;
   cursor: pointer;
 }
 
 #breath-visual {
-  margin-top: 60px;
+  margin-top: 30px;
   width: 120px;
   height: 120px;
   border-radius: 50%;
   background-color: #cce5ff;
-  opacity: 0.6;
+  opacity: 0.8;
   transition: transform 4s ease-in-out;
   margin-left: auto;
   margin-right: auto;

@@ -4,7 +4,7 @@ const totalBreaths = 3;
 const messageContainer = document.getElementById('message-container');
 const startButton = document.getElementById('start-button');
 const resetButton = document.getElementById('reset-button');
-const breathVisual = document.getElementById('breath-visual');
+//const breathVisual = document.getElementById('breath-visual');
 
 let lunarMessages = null;
 let astroMessages = null;
@@ -71,11 +71,12 @@ function doBreath() {
   }
 
   startButton.style.transform = 'scale(1.2)';
-  breathVisual.style.transform = 'scale(1.2)';
+  //breathVisual.style.transform = 'scale(1.2)';
   messageContainer.textContent = '...in...';
+  messageContainer.style.opacity = 'opacity(0.5s ease-in-out)';
   setTimeout(() => {
     startButton.style.transform = 'scale(1)';
-    breathVisual.style.transform = 'scale(1)';
+    //breathVisual.style.transform = 'scale(1)';
     messageContainer.textContent = '...out...';
     setTimeout(() => {
       breathCount++;

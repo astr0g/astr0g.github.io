@@ -17,12 +17,6 @@ body {
 }
 
 #message-container {
-  background-color: #bdbdbd;
-  color: #eee;
-  width: 450px;
-  height: auto;
-  opacity: .75;
-  border-radius: 50%;
   font-size: 1.2rem;
   margin-bottom: 20px;
 }
@@ -32,8 +26,8 @@ button {
   margin: 20px;
   font-size: 1.2rem;
   cursor: pointer;
-  width: 90px;
-  height: 90px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   transition: transform 4s ease-in-out;
 }

@@ -1,0 +1,58 @@
+{
+  "new_moon": {
+    "aligned": [
+      "A new start stirs within.",
+      "Seeds of intention quietly germinate.",
+      "Silent beginnings hold the greatest power."
+    ]
+  },
+  "waxing_crescent": {
+    "aligned": [
+      "Growth whispers softly.",
+      "Small steps carry great journeys.",
+      "Patience is the gardener of dreams."
+    ]
+  },
+  "first_quarter": {
+    "aligned": [
+      "Courage fuels the turning tide.",
+      "Decisions carve the path ahead.",
+      "Action is a quiet conversation with fate."
+    ]
+  },
+  "waxing_gibbous": {
+    "aligned": [
+      "Preparation sharpens the unseen edge.",
+      "The light grows, but so does the mystery.",
+      "Focus tightens the thread of possibility."
+    ]
+  },
+  "full_moon": {
+    "aligned": [
+      "Illumination floods the valley.",
+      "Truth dances in silver light.",
+      "Completion shines with quiet grace."
+    ]
+  },
+  "waning_gibbous": {
+    "aligned": [
+      "Release what no longer serves.",
+      "The tide turns inward.",
+      "Letting go invites renewal."
+    ]
+  },
+  "last_quarter": {
+    "aligned": [
+      "Reflection reveals the hidden path.",
+      "Cycles end so new ones may begin.",
+      "Surrender carries the seed of freedom."
+    ]
+  },
+  "waning_crescent": {
+    "aligned": [
+      "Softness folds into the dark.",
+      "Quiet endings cradle beginnings.",
+      "Trust the darkness, it is alive."
+    ]
+  }
+}

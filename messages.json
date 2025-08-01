@@ -1,44 +1,20 @@
 {
-  "guidanceMessages": {
-    "stillness": [
-      "Sit with the emptiness.",
-      "There is rhythm in stillness.",
-      "The quiet between thoughts holds all wisdom.",
-      "Stillness is the cradle of insight."
-    ],
-    "breath": [
-      "Each breath is a new beginning.",
-      "Breathe deeply and let the world soften.",
-      "Release tension and meet your true self.",
-      "Presence is the only real anchor."
-    ],
-    "nature": [
-      "The moon listens through your breath.",
-      "Flow with the unseen currents inside.",
-      "Time folds when you listen inward.",
-      "The space between heartbeats is sacred."
-    ],
-    "movement": [
-      "No action is also a movement.",
-      "What arrives is already inside.",
-      "The thread was never lost.",
-      "Breathe like you mean it, but not too seriously."
-    ]
-  },
-  "absurdClosers": [
-    "Also, the ants are unionizing.",
-    "A carrot hums in the distance.",
-    "Check under your left sock.",
-    "Your shadow just winked.",
-    "Whales are watching.",
-    "Beware the philosophical pigeon.",
-    "Even the moon forgets its script sometimes.",
-    "The universe misplaced its keys again.",
-    "A duck may be watching you.",
-    "In another reality, you're a loaf of bread.",
-    "Your shadow just blinked.",
-    "The cosmic toaster is on vacation.",
-    "Sometimes the clouds just dance for fun.",
-    "Watch out for rogue butterflies."
+  "aligned": [
+    "The path is open. Walk gently.",
+    "Silence echoes what the heart knows.",
+    "You already are what you seek.",
+    "This breath is a doorway, not a wall.",
+    "Your body remembers the truth.",
+    "The river does not rush, yet it flows.",
+    "It is enough to arrive within."
+  ],
+  "absurd": [
+    "Also, your socks may be dreaming.",
+    "Beware of ambitious cucumbers.",
+    "Everything is spiraling — including lasagna.",
+    "Have you thanked your left elbow today?",
+    "This moment is sponsored by nothing.",
+    "Don't trust pigeons with opinions.",
+    "The void giggled slightly."
   ]
 }

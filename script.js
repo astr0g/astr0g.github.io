@@ -3,7 +3,7 @@ const totalBreaths = 3;
 
 const messageContainer = document.getElementById('message-container');
 const startButton = document.getElementById('start-button');
-const resetButton = document.getElementById('reset-button');
+//const resetButton = document.getElementById('reset-button');
 //const breathVisual = document.getElementById('breath-visual');
 
 let lunarMessages = null;
@@ -23,7 +23,7 @@ async function loadAllMessages() {
     astroMessages = await loadJSON('astrocart.json');
     absurdMessages = await loadJSON('absurd.json');
     startButton.disabled = false; // Enable once all loaded
-    messageContainer.textContent = 'tune in to breath';
+    messageContainer.textContent = 'sync breath';
   } catch (error) {
     messageContainer.textContent = 'Error loading messages. Try again later.';
     console.error('Error loading JSON files:', error);
@@ -60,7 +60,7 @@ function startBreathCycle() {
   breathCount = 0;
   messageContainer.textContent = '...in...';
   //startButton.style.display = 'none';
-  resetButton.style.display = 'none';
+  //resetButton.style.display = 'none';
   doBreath();
 }
 
@@ -73,7 +73,7 @@ function doBreath() {
   startButton.style.transform = 'scale(1.2)';
   //breathVisual.style.transform = 'scale(1.2)';
   messageContainer.textContent = '...in...';
-  messageContainer.style.opacity = 'opacity(0.5s ease-in-out)';
+  messageContainer.style.transform = 'opacity(1s ease-in-out)';
   setTimeout(() => {
     startButton.style.transform = 'scale(1)';
     //breathVisual.style.transform = 'scale(1)';
@@ -103,13 +103,13 @@ function displayMessages() {
     <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
   `;
 
-  resetButton.style.display = 'inline-block';
+  //resetButton.style.display = 'inline-block';
 }
 
-resetButton.addEventListener('click', () => {
-  messageContainer.textContent = 'tune in to breath';
-  resetButton.style.display = 'none';
-  startButton.style.display = 'inline-block';
+//resetButton.addEventListener('click', () => {
+  //messageContainer.textContent = 'sync with breath';
+  //resetButton.style.display = 'none';
+  //startButton.style.display = 'inline-block';
 });
 
 startButton.addEventListener('click', () => {

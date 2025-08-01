@@ -1,46 +1,41 @@
 body {
   font-family: sans-serif;
-  background: #fff;
+  background-color: #f8f8f8;
   color: #222;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  margin: 0;
+}
+
+#container {
   text-align: center;
-  padding: 40px;
-}
-
-#circle-container {
-  margin: 40px auto;
-}
-
-#breath-circle {
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  background-color: #666; /* neutral grey */
-  margin: 0 auto;
-  transition: transform 2s ease-in-out;
-}
-
-#breath-circle.active {
-  transform: scale(1.4);
-  background-color: #999;
+  max-width: 500px;
+  padding: 20px;
 }
 
 #message-container {
-  margin-top: 30px;
-  font-size: 1.1em;
-  white-space: pre-line;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
 }
 
-#breath-count {
-  margin-top: 10px;
-  font-size: 0.9em;
-  color: #555;
-}
-
-#reset-button {
-  margin-top: 20px;
+button {
   padding: 10px 20px;
-  background: #222;
-  color: #fff;
-  border: none;
+  margin: 10px;
+  font-size: 1rem;
   cursor: pointer;
+}
+
+#breath-visual {
+  margin-top: 30px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-color: #cce5ff;
+  opacity: 0.8;
+  transition: transform 4s ease-in-out;
+  margin-left: auto;
+  margin-right: auto;
 }

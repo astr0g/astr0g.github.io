@@ -2,19 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Breath Oracle</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Breath Portal</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="container">
-    <div id="message-container">Hold the spacebar (or tap) for the duration of your breath. Release to count.</div>
-    <button id="breath-button">Hold + Release for Each Breath</button>
-    <div id="breath-count"></div>
-    <div id="oracle-output"></div>
-    <div id="feedback-message"></div>
+  <div class="container">
+    <div id="message-container">Hold spacebar or tap & hold with each breath</div>
+    <div id="breath-count">Breaths: 0/12</div>
+    <button id="breath-button">Hold Breath</button>
+    <!-- Reset button will be added via JS -->
   </div>
-
   <script src="script.js"></script>
 </body>
 </html>

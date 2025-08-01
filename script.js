@@ -6,7 +6,11 @@ const startButton = document.getElementById('start-button');
 const resetButton = document.getElementById('reset-button');
 const breathVisual = document.getElementById('breath-visual');
 
-let lunarMessages, astroMessages, absurdMessages;
+let lunarMessages = null;
+let astroMessages = null;
+let absurdMessages = null;
+
+startButton.disabled = true; // Disable start until data loads
 
 async function loadJSON(file) {
   const response = await fetch(file);
@@ -14,15 +18,22 @@ async function loadJSON(file) {
 }
 
 async function loadAllMessages() {
-  lunarMessages = await loadJSON('lunar.json');
-  astroMessages = await loadJSON('astrocart.json');
-  absurdMessages = await loadJSON('absurd.json');
+  try {
+    lunarMessages = await loadJSON('lunar.json');
+    astroMessages = await loadJSON('astrocart.json');
+    absurdMessages = await loadJSON('absurd.json');
+    startButton.disabled = false; // Enable once all loaded
+    messageContainer.textContent = 'Click start to begin your 3 breaths';
+  } catch (error) {
+    messageContainer.textContent = 'Error loading messages. Try again later.';
+    console.error('Error loading JSON files:', error);
+  }
 }
 
 function getMoonPhaseLabel() {
   const now = new Date();
   const synodicMonth = 29.53058867;
-  const newMoon = new Date('2025-07-21T18:17:00Z'); // adjust to a known new moon
+  const newMoon = new Date('2025-07-21T18:17:00Z');
   const daysSince = (now - newMoon) / (1000 * 60 * 60 * 24);
   const currentPhase = (daysSince % synodicMonth) / synodicMonth;
 
@@ -59,7 +70,6 @@ function doBreath() {
     return;
   }
 
-  // Animate breath visual
   breathVisual.style.transform = 'scale(1.5)';
   messageContainer.textContent = 'Breathe in...';
   setTimeout(() => {
@@ -68,16 +78,21 @@ function doBreath() {
     setTimeout(() => {
       breathCount++;
       doBreath();
-    }, 4000); // out
-  }, 4000); // in
+    }, 4000);
+  }, 4000);
 }
 
 function displayMessages() {
+  if (!lunarMessages || !astroMessages || !absurdMessages) {
+    messageContainer.textContent = 'Something went wrong. Please refresh.';
+    return;
+  }
+
   const moonPhase = getMoonPhaseLabel();
-  const lunarMsg = pickRandom(lunarMessages[moonPhase].aligned);
+  const lunarMsg = pickRandom(lunarMessages[moonPhase]?.aligned || ['Moon is shy.']);
   const astroKey = pickRandomKey(astroMessages);
-  const astroHint = astroMessages[astroKey].hint;
-  const absurd = pickRandom(absurdMessages.absurd_reflections);
+  const astroHint = astroMessages[astroKey]?.hint || 'The stars say nothing for now.';
+  const absurd = pickRandom(absurdMessages.absurd_reflections || ['Reality winks.']);
 
   messageContainer.innerHTML = `
     <div>${lunarMsg}</div>

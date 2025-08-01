@@ -1,80 +1,116 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const circle = document.getElementById("breath-circle");
-  const messageContainer = document.getElementById("message-container");
-  const breathCountDisplay = document.getElementById("breath-count");
-  const resetButton = document.getElementById("reset-button");
+let breathCount = 0;
+const totalBreaths = 3;
 
-  let breathCount = 0;
-  let inBreathCycle = false;
+const messageContainer = document.getElementById('message-container');
+const startButton = document.getElementById('start-button');
+const resetButton = document.getElementById('reset-button');
+const breathVisual = document.getElementById('breath-visual');
 
-  function getIChingHexagramSeed() {
-    const now = new Date();
-    return (now.getHours() * 60 + now.getMinutes()) % 64;
+let lunarMessages = null;
+let astroMessages = null;
+let absurdMessages = null;
+
+startButton.disabled = true; // Disable start until data loads
+
+async function loadJSON(file) {
+  const response = await fetch(file);
+  return await response.json();
+}
+
+async function loadAllMessages() {
+  try {
+    lunarMessages = await loadJSON('lunar.json');
+    astroMessages = await loadJSON('astrocart.json');
+    absurdMessages = await loadJSON('absurd.json');
+    startButton.disabled = false; // Enable once all loaded
+    messageContainer.textContent = 'Click start to begin your 3 breaths';
+  } catch (error) {
+    messageContainer.textContent = 'Error loading messages. Try again later.';
+    console.error('Error loading JSON files:', error);
+  }
+}
+
+function getMoonPhaseLabel() {
+  const now = new Date();
+  const synodicMonth = 29.53058867;
+  const newMoon = new Date('2025-07-21T18:17:00Z');
+  const daysSince = (now - newMoon) / (1000 * 60 * 60 * 24);
+  const currentPhase = (daysSince % synodicMonth) / synodicMonth;
+
+  if (currentPhase < 0.0625 || currentPhase >= 0.9375) return 'new_moon';
+  if (currentPhase < 0.1875) return 'waxing_crescent';
+  if (currentPhase < 0.3125) return 'first_quarter';
+  if (currentPhase < 0.4375) return 'waxing_gibbous';
+  if (currentPhase < 0.5625) return 'full_moon';
+  if (currentPhase < 0.6875) return 'waning_gibbous';
+  if (currentPhase < 0.8125) return 'last_quarter';
+  return 'waning_crescent';
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function pickRandomKey(obj) {
+  const keys = Object.keys(obj);
+  return keys[Math.floor(Math.random() * keys.length)];
+}
+
+function startBreathCycle() {
+  breathCount = 0;
+  messageContainer.textContent = 'Breathe in...';
+  startButton.style.display = 'none';
+  resetButton.style.display = 'none';
+  doBreath();
+}
+
+function doBreath() {
+  if (breathCount >= totalBreaths) {
+    displayMessages();
+    return;
   }
 
-  async function fetchFlatJSON(filename) {
-    const res = await fetch(filename);
-    return res.json();
-  }
-
-  async function generateFinalMessage() {
-    try {
-      const [lunar, absurd, astrocart] = await Promise.all([
-        fetchFlatJSON("lunar.json"),
-        fetchFlatJSON("absurd.json"),
-        fetchFlatJSON("astrocart.json")
-      ]);
-
-      const lunarKeys = Object.keys(lunar);
-      const randomLunar = lunarKeys[Math.floor(Math.random() * lunarKeys.length)];
-
-      const randomAbsurd = absurd[Math.floor(Math.random() * absurd.length)];
-
-      const planetKeys = Object.keys(astrocart);
-      const seed = getIChingHexagramSeed();
-      const selectedPlanet = planetKeys[seed % planetKeys.length];
-      const planetHint = astrocart[selectedPlanet].hint;
-
-      messageContainer.innerText = `${lunar[randomLunar]}\n\n${planetHint}\n\n${randomAbsurd}`;
-    } catch (err) {
-      messageContainer.innerText = "The cosmos sneezed. Try again.";
-      console.error(err);
-    }
-  }
-
-  function startBreathAnimation() {
-    if (inBreathCycle) return;
-
-    inBreathCycle = true;
-    circle.classList.add("active");
-    messageContainer.textContent = "Inhale...";
-
+  breathVisual.style.transform = 'scale(1.5)';
+  messageContainer.textContent = 'Breathe in...';
+  setTimeout(() => {
+    breathVisual.style.transform = 'scale(1)';
+    messageContainer.textContent = 'Breathe out...';
     setTimeout(() => {
-      circle.classList.remove("active");
-      messageContainer.textContent = "Exhale...";
+      breathCount++;
+      doBreath();
+    }, 4000);
+  }, 4000);
+}
 
-      setTimeout(() => {
-        breathCount++;
-        breathCountDisplay.textContent = `Breath count: ${breathCount}`;
-
-        if (breathCount >= 3) {
-          generateFinalMessage();
-        } else {
-          messageContainer.textContent = "Tap to continue breathing.";
-        }
-
-        inBreathCycle = false;
-      }, 2000);
-    }, 2000);
+function displayMessages() {
+  if (!lunarMessages || !astroMessages || !absurdMessages) {
+    messageContainer.textContent = 'Something went wrong. Please refresh.';
+    return;
   }
 
-  circle.addEventListener("click", startBreathAnimation);
-  circle.addEventListener("touchstart", startBreathAnimation);
+  const moonPhase = getMoonPhaseLabel();
+  const lunarMsg = pickRandom(lunarMessages[moonPhase]?.aligned || ['Moon is shy.']);
+  const astroKey = pickRandomKey(astroMessages);
+  const astroHint = astroMessages[astroKey]?.hint || 'The stars say nothing for now.';
+  const absurd = pickRandom(absurdMessages.absurd_reflections || ['Reality winks.']);
 
-  resetButton.addEventListener("click", () => {
-    breathCount = 0;
-    inBreathCycle = false;
-    messageContainer.textContent = "Tap or click the circle. Breathe slowly, three times.";
-    breathCountDisplay.textContent = "";
-  });
+  messageContainer.innerHTML = `
+    <div>${lunarMsg}</div>
+    <div style="margin-top: 10px;">${astroHint}</div>
+    <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
+  `;
+
+  resetButton.style.display = 'inline-block';
+}
+
+resetButton.addEventListener('click', () => {
+  messageContainer.textContent = 'Click start to begin your 3 breaths';
+  resetButton.style.display = 'none';
+  startButton.style.display = 'inline-block';
 });
+
+startButton.addEventListener('click', () => {
+  startBreathCycle();
+});
+
+loadAllMessages();

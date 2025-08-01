@@ -1,17 +1,36 @@
 {
-  "morning": [
-    "The dawn whispers softly.",
-    "You are exactly 3.7% stardust today.",
-    "Your atoms remember dancing."
+  "guidanceMessages": [
+    "Sit with the emptiness.",
+    "The thread was never lost.",
+    "What arrives is already inside.",
+    "The moon listens through your breath.",
+    "No action is also a movement.",
+    "There is rhythm in stillness.",
+    "Breathe deeply and let the world soften.",
+    "Presence is the only real anchor.",
+    "The quiet between thoughts holds all wisdom.",
+    "Each breath is a new beginning.",
+    "Flow with the unseen currents inside.",
+    "Stillness is the cradle of insight.",
+    "Release tension and meet your true self.",
+    "Time folds when you listen inward.",
+    "The space between heartbeats is sacred."
   ],
-  "afternoon": [
-    "The sun leans on your shoulders.",
-    "Time is politely waiting outside.",
-    "The moment winked at you."
-  ],
-  "night": [
-    "Stars write your lullaby.",
-    "Silence is having a loud day.",
-    "You are currently being dreamed by a fern."
+  "absurdClosers": [
+    "Also, the ants are unionizing.",
+    "A carrot hums in the distance.",
+    "Check under your left sock.",
+    "Your shadow just winked.",
+    "Whales are watching.",
+    "Beware the philosophical pigeon.",
+    "Even the moon forgets its script sometimes.",
+    "The universe misplaced its keys again.",
+    "A duck may be watching you.",
+    "In another reality, you're a loaf of bread.",
+    "Breathe like you mean it, but not too seriously.",
+    "Your shadow just blinked.",
+    "The cosmic toaster is on vacation.",
+    "Sometimes the clouds just dance for fun.",
+    "Watch out for rogue butterflies."
   ]
 }

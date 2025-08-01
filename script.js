@@ -8,6 +8,12 @@ const breathButton = document.getElementById('breath-button');
 const breathCount = document.getElementById('breath-count');
 
 const MIN_HOLD_DURATION = 2000; // ms
+const BREATH_CYCLE_MINUTES = 24;
+const LOCAL_STORAGE_KEY = 'lastBreathTimestamp';
+
+// Update button and initial text
+breathButton.textContent = "Hold spacebar or tap and release with each breath.";
+messageContainer.textContent = "Hold spacebar or tap and release with each breath.";
 
 // Fetch messages.json
 fetch('messages.json')
@@ -16,7 +22,6 @@ fetch('messages.json')
     messages = data;
   })
   .catch(() => {
-    // Fallback if fetch fails
     messages = {
       guidanceMessages: ["Sit quietly, messages unavailable."],
       absurdClosers: ["The cosmic toaster is off."]
@@ -48,9 +53,22 @@ function getMessage() {
   return `${guide}\n\n${absurd}`;
 }
 
+// Check if current time is within breath polarity cycle window
+function isWithinBreathCycle() {
+  const last = localStorage.getItem(LOCAL_STORAGE_KEY);
+  if (!last) return false;
+  const lastTime = new Date(parseInt(last));
+  const now = new Date();
+  const diffMinutes = (now - lastTime) / 1000 / 60;
+  return diffMinutes < BREATH_CYCLE_MINUTES;
+}
+
 function handleBreathCompletion() {
   if (breathHandled) return;
   breathHandled = true;
+
+  // Save timestamp to localStorage
+  localStorage.setItem(LOCAL_STORAGE_KEY, Date.now().toString());
 
   const message = getMessage();
 
@@ -63,6 +81,16 @@ function handleBreathCompletion() {
   breathCount.textContent = "Come back in one breath cycle (~24 minutes).";
   breathButton.style.display = 'none';
 }
+
+// On page load, check if user already did breath this cycle
+window.addEventListener('load', () => {
+  if (isWithinBreathCycle()) {
+    breathHandled = true;
+    breathButton.style.display = 'none';
+    messageContainer.textContent = "You’ve completed this breath cycle. Please come back after ~24 minutes.";
+    breathCount.textContent = "";
+  }
+});
 
 // Mobile tap support
 breathButton.addEventListener('pointerdown', () => {
@@ -97,4 +125,10 @@ document.addEventListener('keyup', (e) => {
     const heldTime = Date.now() - breathStartTime;
     breathStarted = false;
 
-    if (heldTime >= MIN_HO_
+    if (heldTime >= MIN_HOLD_DURATION) {
+      handleBreathCompletion();
+    } else {
+      breathCount.textContent = "Hold the spacebar longer to count a breath.";
+    }
+  }
+});

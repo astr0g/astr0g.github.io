@@ -8,12 +8,12 @@ const breathButton = document.getElementById('breath-button');
 const breathCount = document.getElementById('breath-count');
 
 const MIN_HOLD_DURATION = 2000; // ms
-const BREATH_CYCLE_MINUTES = 24;
+const BREATH_CYCLE_MINUTES = .01; //24 changes to.01 for testing
 const LOCAL_STORAGE_KEY = 'lastBreathTimestamp';
 
 // Update button and initial text
-breathButton.textContent = "Hold (spacebar/tap) the button with each breath.";
-messageContainer.textContent = "Breathe";
+breathButton.textContent = "Breathe";
+messageContainer.textContent = "Hold button with each breath. (spacebar on keyboard)";
 
 // Fetch messages.json
 fetch('messages.json')
@@ -128,7 +128,7 @@ document.addEventListener('keyup', (e) => {
     if (heldTime >= MIN_HOLD_DURATION) {
       handleBreathCompletion();
     } else {
-      breathCount.textContent = "Hold the spacebar longer to count a breath.";
+      breathCount.textContent = "Hold the button longer to count a breath.";
     }
   }
 });

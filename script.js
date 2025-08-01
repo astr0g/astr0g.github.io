@@ -6,15 +6,6 @@ let breathStart = null;
 let breathCount = 0;
 const breathTarget = 12;
 const minHoldDuration = 1500; // ms
-const cooldownMinutes = .02; // 24 
-const cooldownMs = cooldownMinutes * 60 * 1000;
-const localStorageKey = "lastBreathCycleTime";
-
-const localStorageMessageKey = "lastBreathCycleMessage";
-const localStorageBreathCountKey = "lastBreathCount";
-const localStorageCycleCompleteKey = "breathCycleComplete";
-
-let hasCompletedCycle = false;
 
 let lunarMessages = {};
 let ichingMessages = {};
@@ -22,27 +13,19 @@ let astrocartoMessages = {};
 let absurdMessages = [];
 
 function getMoonPhase() {
-  // ... same as before ...
+  // Your existing moon phase logic here
 }
 
 function seededRandom(seed) {
-  // ... same as before ...
+  // Your existing seeded random logic here
 }
 
 function pickMessage(array, seed) {
-  // ... same as before ...
+  // Your existing pick message logic here
 }
 
 function pickObjectKey(obj, seed) {
-  // ... same as before ...
-}
-
-function isCooldownActive() {
-  // ... same as before ...
-}
-
-function startCooldown() {
-  localStorage.setItem(localStorageKey, Date.now().toString());
+  // Your existing pick object key logic here
 }
 
 function displayMessage(finalMessage) {
@@ -62,47 +45,13 @@ function shortHoldFeedback() {
   ]);
 }
 
-function showCooldownMessage() {
-  displayMessage([
-    "Breath polarity cycle active.",
-    "Please return after ~24 minutes."
-  ]);
-  breathButton.disabled = true;
-  breathButton.textContent = "Come back later";
-}
-
-function saveCycleState(messageArray) {
-  localStorage.setItem(localStorageMessageKey, JSON.stringify(messageArray));
-  localStorage.setItem(localStorageBreathCountKey, breathCount.toString());
-  localStorage.setItem(localStorageCycleCompleteKey, "true");
-}
-
-function loadCycleState() {
-  const savedMessage = localStorage.getItem(localStorageMessageKey);
-  const savedCount = localStorage.getItem(localStorageBreathCountKey);
-  const cycleComplete = localStorage.getItem(localStorageCycleCompleteKey) === "true";
-
-  if (savedMessage && cycleComplete) {
-    const messageArray = JSON.parse(savedMessage);
-    displayMessage(messageArray);
-    breathButton.disabled = true;
-    breathCount = savedCount ? parseInt(savedCount, 10) : breathTarget;
-    updateBreathCount();
-    hasCompletedCycle = true;
-    breathButton.textContent = "Come back later";
-    return true;
-  }
-  return false;
-}
-
 function handleBreathStart() {
-  if (hasCompletedCycle || isCooldownActive()) return;
   breathStart = Date.now();
   breathButton.textContent = "Holding...";
 }
 
 function handleBreathEnd() {
-  if (hasCompletedCycle || isCooldownActive() || breathStart === null) return;
+  if (breathStart === null) return;
   const holdDuration = Date.now() - breathStart;
   breathStart = null;
   breathButton.textContent = "Hold spacebar/tap and release with each breath";
@@ -116,10 +65,9 @@ function handleBreathEnd() {
   updateBreathCount();
 
   if (breathCount >= breathTarget) {
-    hasCompletedCycle = true;
-    startCooldown();
+    // *** TEST MODE: No cooldown, no disable ***
 
-    const cycleSeed = Math.floor(Date.now() / cooldownMs);
+    const cycleSeed = Math.floor(Date.now() / 60000); // seed based on current minute
 
     const lunarPhase = getMoonPhase();
     const lunarGroup = lunarMessages[lunarPhase];
@@ -141,18 +89,13 @@ function handleBreathEnd() {
     ].filter(Boolean);
 
     displayMessage(finalOutput);
-    saveCycleState(finalOutput);
 
-    breathButton.disabled = true;
+    breathCount = 0; // reset for next test cycle
+    updateBreathCount();
   }
 }
 
 function init() {
-  if (loadCycleState()) {
-    // Already loaded saved message and disabled button
-    return;
-  }
-
   breathButton.addEventListener("mousedown", handleBreathStart);
   breathButton.addEventListener("mouseup", handleBreathEnd);
   breathButton.addEventListener("touchstart", handleBreathStart);
@@ -171,13 +114,9 @@ function init() {
     }
   });
 
-  if (isCooldownActive()) {
-    showCooldownMessage();
-  } else {
-    breathButton.textContent = "Hold spacebar/tap and release with each breath";
-    messageContainer.textContent = "Begin your breath cycle.";
-    updateBreathCount();
-  }
+  breathButton.textContent = "Hold spacebar/tap and release with each breath";
+  messageContainer.textContent = "Begin your breath cycle.";
+  updateBreathCount();
 }
 
 Promise.all([

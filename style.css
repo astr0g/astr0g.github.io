@@ -1,68 +1,56 @@
 body {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  background: #fofofo;
-  color: #eee;
+  background-color: #f4f4f4;
+  color: #111;
+  font-family: 'Helvetica Neue', sans-serif;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  height: 100vh;
+  justify-content: center;
+  min-height: 100vh;
   margin: 0;
-  user-select: none;
   text-align: center;
+  padding: 1rem;
 }
 
-#message-container {
-  font-size: 1.25rem;
-  max-width: 480px;
-  margin-bottom: 2rem;
-  line-height: 1.5;
+#circle-container {
+  margin: 40px auto;
 }
 
 #breath-circle {
-  width: 150px;
-  height: 150px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
-  background: transparent;
-  border: 3px solid #999;
-  box-shadow: 0 0 20px 2px rgba(255 255 255 / 0.15);
-  transition: transform 4s ease-in-out, opacity 1s ease;
-  margin-bottom: 1.5rem;
-  cursor: pointer;
-  outline: none;
+  background: radial-gradient(circle, #ccc 20%, #888 80%);
+  transition: all 3s ease-in-out;
 }
 
-#breath-circle.inhale {
+.breathing {
   transform: scale(1.4);
+  background: radial-gradient(circle, #eee 10%, #444 90%);
 }
 
-#breath-circle.exhale {
-  transform: scale(1.0);
-}
-
-#instruction-text {
-  font-size: 1.1rem;
-  color: #bbb;
-  margin-bottom: 1rem;
+#message-container {
+  margin: 20px;
+  font-size: 1.1em;
+  max-width: 600px;
 }
 
 #breath-count {
-  font-size: 1rem;
-  color: #bbb;
-  margin-bottom: 2rem;
+  font-weight: bold;
+  margin: 10px;
 }
 
-#reset-button {
-  background: #222;
-  color: #eee;
-  border: 1px solid #555;
-  padding: 8px 24px;
-  font-size: 1rem;
-  border-radius: 25px;
+button {
+  background-color: #444;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 1em;
+  margin-top: 10px;
+  border-radius: 5px;
   cursor: pointer;
-  transition: background-color 0.3s ease;
 }
 
-#reset-button:hover {
-  background: #444;
+button:hover {
+  background-color: #222;
 }

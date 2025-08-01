@@ -10,13 +10,7 @@ const requiredBreaths = 12;
 const messageContainer = document.getElementById("message-container");
 const breathButton = document.getElementById("breath-button");
 const breathCountDisplay = document.getElementById("breath-count");
-
-// Create reset button
-const resetButton = document.createElement("button");
-resetButton.id = "reset-button";
-resetButton.textContent = "Reset";
-resetButton.style.display = "none";
-document.body.appendChild(resetButton);
+const resetButton = document.getElementById("reset-button");
 
 function isCooldownActive() {
   const now = Date.now();
@@ -37,7 +31,7 @@ function seededRandom(seed) {
 function getMoonPhase() {
   const now = new Date();
   const synodicMonth = 29.53058867;
-  const newMoon = new Date('2000-01-06T18:14:00Z'); // known new moon
+  const newMoon = new Date('2000-01-06T18:14:00Z');
   const diff = now - newMoon;
   const days = diff / (1000 * 60 * 60 * 24);
   const phase = days % synodicMonth;
@@ -63,27 +57,6 @@ function pickObjectKey(obj, seed) {
   return keys[index];
 }
 
-const iching = {
-  "䷀": "Creative force stirs within stillness.",
-  "䷁": "Receptive ground waits for intention.",
-  "䷂": "Difficulty at the beginning holds potential.",
-  // ... fill in all 64 hexagrams as needed
-};
-
-const astrocarto = {
-  "Sun": "Light your path without burning others.",
-  "Moon": "Let your tides guide the current.",
-  "Venus": "Beauty is a form of nourishment.",
-  "Mars": "Tension can sharpen the edge.",
-};
-
-const lunarReflections = {
-  "New Moon": "Now is the seed beneath the soil.",
-  "Full Moon": "Everything shines, even the strange.",
-  "Waning Crescent": "Let what is soft fall away.",
-  "Waxing Gibbous": "Grow quietly and without rush.",
-};
-
 const absurdEndings = [
   "Also, your socks may be telepathic.",
   "This message will self-destruct in no measurable way.",
@@ -92,16 +65,28 @@ const absurdEndings = [
   "Your atoms are 92% confused, and that’s okay."
 ];
 
-function displayMessage() {
-  const now = new Date();
+async function fetchMessages() {
+  const [iching, astrocarto, lunar] = await Promise.all([
+    fetch('iching.json').then(r => r.json()),
+    fetch('astrocarto.json').then(r => r.json()),
+    fetch('lunar.json').then(r => r.json())
+  ]);
+
+  return { iching, astrocarto, lunar };
+}
+
+async function displayMessage() {
   const seed = getSeed();
   const moonPhase = getMoonPhase();
+  const { iching, astrocarto, lunar } = await fetchMessages();
 
   const iChingKey = pickObjectKey(iching, seed);
   const iChingMessage = iching[iChingKey];
+
   const astroKey = pickObjectKey(astrocarto, seed + 2);
   const astroMessage = astrocarto[astroKey];
-  const lunarMessage = lunarReflections[moonPhase] || "The moon is busy elsewhere.";
+
+  const lunarMessage = lunar[moonPhase] || "The moon is busy elsewhere.";
   const absurd = pickMessage(absurdEndings, seed + 3);
 
   messageContainer.innerHTML = `
@@ -110,9 +95,9 @@ function displayMessage() {
     <div>${lunarMessage}</div>
     <div style="margin-top:20px;font-style:italic">${absurd}</div>
   `;
-  localStorage.setItem('lastVisitTime', now.getTime().toString());
-  breathButton.style.display = "none";
-  resetButton.style.display = "inline-block";
+
+  localStorage.setItem('lastVisitTime', Date.now().toString());
+  breathButton.disabled = true;
 }
 
 function registerBreath() {
@@ -122,55 +107,35 @@ function registerBreath() {
     return;
   }
 
-  if (hasCompletedCycle) {
-    displayMessage();
-    return;
-  }
-
   breathCount++;
   breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
 
-  if (breathCount >= requiredBreaths) {
+  if (breathCount >= requiredBreaths && !hasCompletedCycle) {
     hasCompletedCycle = true;
-    breathButton.textContent = "Reveal Message";
+    displayMessage();
   }
 }
 
-// Reset logic
-resetButton.addEventListener("click", () => {
-  localStorage.removeItem("lastVisitTime");
-  breathCount = 0;
-  hasCompletedCycle = false;
-  breathButton.textContent = "Hold Breath";
-  breathButton.disabled = false;
-  breathButton.style.display = "inline-block";
-  resetButton.style.display = "none";
-  breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
-  messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
-});
-
-// Button interaction
+// Button press interaction
 breathButton.addEventListener('mousedown', () => {
-  if (breathHeld) return;
+  if (breathHeld || hasCompletedCycle) return;
   breathStart = Date.now();
   breathHeld = true;
 });
-
 breathButton.addEventListener('mouseup', () => {
-  if (!breathHeld) return;
+  if (!breathHeld || hasCompletedCycle) return;
   const heldDuration = Date.now() - breathStart;
   breathHeld = false;
   if (heldDuration >= holdThreshold) registerBreath();
 });
-
 breathButton.addEventListener('touchstart', (e) => {
   e.preventDefault();
-  if (breathHeld) return;
+  if (breathHeld || hasCompletedCycle) return;
   breathStart = Date.now();
   breathHeld = true;
 });
-
 breathButton.addEventListener('touchend', () => {
+  if (!breathHeld || hasCompletedCycle) return;
   const heldDuration = Date.now() - breathStart;
   breathHeld = false;
   if (heldDuration >= holdThreshold) registerBreath();
@@ -178,20 +143,29 @@ breathButton.addEventListener('touchend', () => {
 
 // Spacebar support
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !breathHeld) {
+  if (e.code === 'Space' && !breathHeld && !hasCompletedCycle) {
     breathStart = Date.now();
     breathHeld = true;
     e.preventDefault();
   }
 });
-
 document.addEventListener('keyup', (e) => {
-  if (e.code === 'Space' && breathHeld) {
+  if (e.code === 'Space' && breathHeld && !hasCompletedCycle) {
     const heldDuration = Date.now() - breathStart;
     breathHeld = false;
     if (heldDuration >= holdThreshold) registerBreath();
     e.preventDefault();
   }
+});
+
+// Reset logic
+resetButton.addEventListener('click', () => {
+  breathCount = 0;
+  hasCompletedCycle = false;
+  localStorage.removeItem('lastVisitTime');
+  messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
+  breathButton.disabled = false;
+  breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
 });
 
 // On load

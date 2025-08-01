@@ -1,0 +1,26 @@
+{
+  "sun": {
+    "hint": "Shine your light but know when to rest.",
+    "absurd": "Solar flares might tickle your earlobe."
+  },
+  "moon": {
+    "hint": "Follow your intuition in shadows.",
+    "absurd": "Lunar cheese is always a mystery."
+  },
+  "venus": {
+    "hint": "Let love guide subtle choices today.",
+    "absurd": "Cupid's arrow missed again."
+  },
+  "mars": {
+    "hint": "Move boldly but avoid unnecessary conflicts.",
+    "absurd": "Watch out for overexcited squirrels."
+  },
+  "jupiter": {
+    "hint": "Expand your horizons wisely.",
+    "absurd": "Even giants need naps sometimes."
+  },
+  "saturn": {
+    "hint": "Discipline shapes your long-term path.",
+    "absurd": "Saturn’s rings might be spinning out of control."
+  }
+}

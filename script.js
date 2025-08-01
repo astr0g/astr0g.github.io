@@ -12,6 +12,12 @@ const breathButton = document.getElementById("breath-button");
 const breathCountDisplay = document.getElementById("breath-count");
 const resetButton = document.getElementById("reset-button");
 
+// These will hold your loaded JSON data
+let iching = {};
+let astrocarto = {};
+let lunarReflections = {};
+let absurdEndings = [];
+
 function isCooldownActive() {
   const now = Date.now();
   if (!lastVisitTime) return false;
@@ -57,36 +63,6 @@ function pickObjectKey(obj, seed) {
   return keys[index];
 }
 
-// Sample message banks (replace or load externally as needed)
-const iching = {
-  "䷀": "Creative force stirs within stillness.",
-  "䷁": "Receptive ground waits for intention.",
-  "䷂": "Difficulty at the beginning holds potential.",
-  // Add remaining 61 hexagrams as desired
-};
-
-const astrocarto = {
-  "Sun": "Light your path without burning others.",
-  "Moon": "Let your tides guide the current.",
-  "Venus": "Beauty is a form of nourishment.",
-  "Mars": "Tension can sharpen the edge.",
-};
-
-const lunarReflections = {
-  "New Moon": "Now is the seed beneath the soil.",
-  "Full Moon": "Everything shines, even the strange.",
-  "Waning Crescent": "Let what is soft fall away.",
-  "Waxing Gibbous": "Grow quietly and without rush.",
-};
-
-const absurdEndings = [
-  "Also, your socks may be telepathic.",
-  "This message will self-destruct in no measurable way.",
-  "Breathe in. Breathe out. Eat a mango.",
-  "There is a small frog applauding you from afar.",
-  "Your atoms are 92% confused, and that’s okay."
-];
-
 function displayMessage() {
   const now = new Date();
   const seed = getSeed();
@@ -127,7 +103,6 @@ function registerBreath() {
 }
 
 // Breath button interaction: hold or spacebar press
-
 breathButton.addEventListener('mousedown', () => {
   if (breathHeld || hasCompletedCycle) return;
   breathStart = Date.now();
@@ -181,12 +156,34 @@ resetButton.addEventListener('click', () => {
   breathButton.disabled = false;
 });
 
-// On page load check cooldown
-if (isCooldownActive()) {
-  messageContainer.textContent = "Breath cycle completed. Come back later.";
-  breathButton.disabled = true;
-} else {
-  messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
-  breathButton.disabled = false;
-  breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
+// Load JSON files and initialize
+async function loadJSON(path) {
+  try {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`Failed to load ${path}`);
+    return await response.json();
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
 }
+
+async function init() {
+  iching = await loadJSON('iching.json') || {};
+  astrocarto = await loadJSON('astrocarto.json') || {};
+  lunarReflections = await loadJSON('lunar.json') || {};
+  absurdEndings = await loadJSON('absurd.json') || [];
+
+  // After loading, check cooldown and set UI
+  if (isCooldownActive()) {
+    messageContainer.textContent = "Breath cycle completed. Come back later.";
+    breathButton.disabled = true;
+  } else {
+    messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
+    breathButton.disabled = false;
+    breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
+  }
+}
+
+// Start the app
+init();

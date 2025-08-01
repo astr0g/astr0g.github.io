@@ -29,6 +29,7 @@ button {
   width: 150px;
   height: 150px;
   border-radius: 50%;
+  border: none;
   transition: transform 4s ease-in-out;
 }
 

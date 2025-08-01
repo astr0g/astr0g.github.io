@@ -3,18 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Breath</title>
+  <title>Breath Loop</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="message-container"></div>
-
-  <button id="breath-circle" aria-label="Start breathing cycle"></button>
-
-  <div id="instruction-text">Tap to begin: 3 breaths</div>
+  <div id="circle-container">
+    <div id="breath-circle"></div>
+  </div>
+  <div id="message-container">Tap or click the circle. Breathe slowly, three times.</div>
   <div id="breath-count"></div>
-
-  <button id="reset-button" style="display:none;">Reset</button>
+  <button id="reset-button" style="margin-top: 20px;">Reset</button>
 
   <script src="script.js"></script>
 </body>

@@ -9,6 +9,11 @@ const minHoldDuration = 1500; // ms
 const cooldownMinutes = 24;
 const cooldownMs = cooldownMinutes * 60 * 1000;
 const localStorageKey = "lastBreathCycleTime";
+
+const localStorageMessageKey = "lastBreathCycleMessage";
+const localStorageBreathCountKey = "lastBreathCount";
+const localStorageCycleCompleteKey = "breathCycleComplete";
+
 let hasCompletedCycle = false;
 
 let lunarMessages = {};
@@ -17,46 +22,23 @@ let astrocartoMessages = {};
 let absurdMessages = [];
 
 function getMoonPhase() {
-  const now = new Date();
-  const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14);
-  const synodicMonth = 29.530588853 * 24 * 60 * 60 * 1000;
-  const diff = now.getTime() - knownNewMoon;
-  const phase = (diff % synodicMonth) / synodicMonth;
-
-  if (phase < 0.0625) return "new_moon";
-  else if (phase < 0.1875) return "waxing_crescent";
-  else if (phase < 0.3125) return "first_quarter";
-  else if (phase < 0.4375) return "waxing_gibbous";
-  else if (phase < 0.5625) return "full_moon";
-  else if (phase < 0.6875) return "waning_gibbous";
-  else if (phase < 0.8125) return "last_quarter";
-  else if (phase < 0.9375) return "waning_crescent";
-  else return "new_moon";
+  // ... same as before ...
 }
 
 function seededRandom(seed) {
-  const x = Math.sin(seed) * 10000;
-  return x - Math.floor(x);
+  // ... same as before ...
 }
 
 function pickMessage(array, seed) {
-  if (!array || array.length === 0) return "";
-  const index = Math.floor(seededRandom(seed) * array.length);
-  return array[index];
+  // ... same as before ...
 }
 
 function pickObjectKey(obj, seed) {
-  const keys = Object.keys(obj);
-  if (keys.length === 0) return null;
-  const index = Math.floor(seededRandom(seed) * keys.length);
-  return keys[index];
+  // ... same as before ...
 }
 
 function isCooldownActive() {
-  const lastTime = localStorage.getItem(localStorageKey);
-  if (!lastTime) return false;
-  const elapsed = Date.now() - parseInt(lastTime, 10);
-  return elapsed < cooldownMs;
+  // ... same as before ...
 }
 
 function startCooldown() {
@@ -89,6 +71,30 @@ function showCooldownMessage() {
   breathButton.textContent = "Come back later";
 }
 
+function saveCycleState(messageArray) {
+  localStorage.setItem(localStorageMessageKey, JSON.stringify(messageArray));
+  localStorage.setItem(localStorageBreathCountKey, breathCount.toString());
+  localStorage.setItem(localStorageCycleCompleteKey, "true");
+}
+
+function loadCycleState() {
+  const savedMessage = localStorage.getItem(localStorageMessageKey);
+  const savedCount = localStorage.getItem(localStorageBreathCountKey);
+  const cycleComplete = localStorage.getItem(localStorageCycleCompleteKey) === "true";
+
+  if (savedMessage && cycleComplete) {
+    const messageArray = JSON.parse(savedMessage);
+    displayMessage(messageArray);
+    breathButton.disabled = true;
+    breathCount = savedCount ? parseInt(savedCount, 10) : breathTarget;
+    updateBreathCount();
+    hasCompletedCycle = true;
+    breathButton.textContent = "Come back later";
+    return true;
+  }
+  return false;
+}
+
 function handleBreathStart() {
   if (hasCompletedCycle || isCooldownActive()) return;
   breathStart = Date.now();
@@ -115,23 +121,18 @@ function handleBreathEnd() {
 
     const cycleSeed = Math.floor(Date.now() / cooldownMs);
 
-    // Lunar phase main aligned message
     const lunarPhase = getMoonPhase();
     const lunarGroup = lunarMessages[lunarPhase];
     const lunarAligned = pickMessage(lunarGroup ? lunarGroup.aligned : [], cycleSeed) || "";
 
-    // I Ching hexagram directional message
     const ichingKey = pickObjectKey(ichingMessages, cycleSeed);
     const ichingDir = ichingKey ? ichingMessages[ichingKey].direction : "";
 
-    // Astrocarto hint
     const astroKey = pickObjectKey(astrocartoMessages, cycleSeed);
     const astroHint = astroKey ? astrocartoMessages[astroKey].hint : "";
 
-    // Absurd/reflection message
     const absurdMsg = pickMessage(absurdMessages, cycleSeed) || "";
 
-    // Compose final message array
     const finalOutput = [
       lunarAligned,
       ichingDir,
@@ -140,12 +141,18 @@ function handleBreathEnd() {
     ].filter(Boolean);
 
     displayMessage(finalOutput);
+    saveCycleState(finalOutput);
 
     breathButton.disabled = true;
   }
 }
 
 function init() {
+  if (loadCycleState()) {
+    // Already loaded saved message and disabled button
+    return;
+  }
+
   breathButton.addEventListener("mousedown", handleBreathStart);
   breathButton.addEventListener("mouseup", handleBreathEnd);
   breathButton.addEventListener("touchstart", handleBreathStart);

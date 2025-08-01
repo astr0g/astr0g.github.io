@@ -12,8 +12,8 @@ const BREATH_CYCLE_MINUTES = 24;
 const LOCAL_STORAGE_KEY = 'lastBreathTimestamp';
 
 // Update button and initial text
-breathButton.textContent = "Hold spacebar or tap and release with each breath.";
-messageContainer.textContent = "Hold spacebar or tap and release with each breath.";
+breathButton.textContent = "Hold (spacebar/tap) the button with each breath.";
+messageContainer.textContent = "Breathe";
 
 // Fetch messages.json
 fetch('messages.json')
@@ -78,7 +78,7 @@ function handleBreathCompletion() {
     .map(line => `<div style="margin: 1em 0;">${line}</div>`)
     .join('');
 
-  breathCount.textContent = "Come back in one breath cycle (~24 minutes).";
+  breathCount.textContent = "Come back after this breath polarity cycle (~24 minutes).";
   breathButton.style.display = 'none';
 }
 
@@ -87,7 +87,7 @@ window.addEventListener('load', () => {
   if (isWithinBreathCycle()) {
     breathHandled = true;
     breathButton.style.display = 'none';
-    messageContainer.textContent = "You’ve completed this breath cycle. Please come back after ~24 minutes.";
+    messageContainer.textContent = "You’ve completed this for the current breath polarity cycle. Please come back after ~24 minutes.";
     breathCount.textContent = "";
   }
 });

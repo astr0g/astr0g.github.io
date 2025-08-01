@@ -3,20 +3,49 @@ let hasCompletedCycle = false;
 let lastVisitTime = localStorage.getItem('lastVisitTime');
 let breathStart = null;
 let breathHeld = false;
-const holdThreshold = 500; // Minimum hold duration in ms
-const cooldownMinutes = 24;
+let holdThreshold = 500; // Minimum hold duration in ms
+let cooldownMinutes = 24;
 const requiredBreaths = 12;
 
 const messageContainer = document.getElementById("message-container");
 const breathButton = document.getElementById("breath-button");
 const breathCountDisplay = document.getElementById("breath-count");
-const resetButton = document.getElementById("reset-button");
 
-// These will hold your loaded JSON data
 let iching = {};
 let astrocarto = {};
 let lunarReflections = {};
-let absurdEndings = [];
+let absurdReflections = [];
+
+async function loadData() {
+  try {
+    const ichingResponse = await fetch('iching.json');
+    iching = await ichingResponse.json();
+
+    const astroResponse = await fetch('astrocarto.json');
+    astrocarto = await astroResponse.json();
+
+    const lunarResponse = await fetch('lunar.json');
+    lunarReflections = await lunarResponse.json();
+
+    const absurdResponse = await fetch('absurd.json');
+    const absurdData = await absurdResponse.json();
+    absurdReflections = absurdData.absurd_reflections || [];
+
+    if (isCooldownActive()) {
+      messageContainer.textContent = "Breath cycle completed. Come back later.";
+      breathButton.disabled = true;
+      breathCountDisplay.textContent = '';
+    } else {
+      messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
+      breathButton.disabled = false;
+      breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
+    }
+  } catch (e) {
+    messageContainer.textContent = "Error loading data.";
+    breathButton.disabled = true;
+    console.error(e);
+  }
+}
 
 function isCooldownActive() {
   const now = Date.now();
@@ -37,19 +66,19 @@ function seededRandom(seed) {
 function getMoonPhase() {
   const now = new Date();
   const synodicMonth = 29.53058867;
-  const newMoon = new Date('2000-01-06T18:14:00Z'); // known new moon reference
+  const newMoon = new Date('2000-01-06T18:14:00Z'); // known new moon
   const diff = now - newMoon;
   const days = diff / (1000 * 60 * 60 * 24);
   const phase = days % synodicMonth;
 
-  if (phase < 1.84566) return 'New Moon';
-  else if (phase < 5.53699) return 'Waxing Crescent';
-  else if (phase < 9.22831) return 'First Quarter';
-  else if (phase < 12.91963) return 'Waxing Gibbous';
-  else if (phase < 16.61096) return 'Full Moon';
-  else if (phase < 20.30228) return 'Waning Gibbous';
-  else if (phase < 23.99361) return 'Last Quarter';
-  else return 'Waning Crescent';
+  if (phase < 1.84566) return 'new_moon';
+  else if (phase < 5.53699) return 'waxing_crescent';
+  else if (phase < 9.22831) return 'first_quarter';
+  else if (phase < 12.91963) return 'waxing_gibbous';
+  else if (phase < 16.61096) return 'full_moon';
+  else if (phase < 20.30228) return 'waning_gibbous';
+  else if (phase < 23.99361) return 'last_quarter';
+  else return 'waning_crescent';
 }
 
 function pickMessage(messagesArray, seed) {
@@ -63,27 +92,44 @@ function pickObjectKey(obj, seed) {
   return keys[index];
 }
 
+function pickAbsurdReflection(seed) {
+  if (absurdReflections.length === 0) return "The universe is silent.";
+  const index = Math.floor(seededRandom(seed) * absurdReflections.length);
+  return absurdReflections[index];
+}
+
 function displayMessage() {
   const now = new Date();
   const seed = getSeed();
-  const moonPhase = getMoonPhase();
+  const moonPhaseKey = getMoonPhase();
 
+  // Pick I Ching entry
   const iChingKey = pickObjectKey(iching, seed);
-  const iChingMessage = iching[iChingKey];
+  const iChingEntry = iching[iChingKey] || { name: "Unknown", direction: "" };
+  const iChingMessage = `${iChingEntry.name}: ${iChingEntry.direction}`;
+
+  // Pick Astrocarto entry
   const astroKey = pickObjectKey(astrocarto, seed + 2);
-  const astroMessage = astrocarto[astroKey];
-  const lunarMessage = lunarReflections[moonPhase] || "The moon is busy elsewhere.";
-  const absurd = pickMessage(absurdEndings, seed + 3);
+  const astroEntry = astrocarto[astroKey.toLowerCase()] || { hint: "The stars are quiet.", absurd: "" };
+  const astroMessage = astroEntry.hint;
+
+  // Lunar message (array of aligned messages)
+  const lunarEntry = lunarReflections[moonPhaseKey];
+  const lunarAligned = lunarEntry && lunarEntry.aligned ? pickMessage(lunarEntry.aligned, seed + 1) : "The moon is busy elsewhere.";
+
+  // Absurd reflection
+  const absurd = pickAbsurdReflection(seed + 3);
 
   messageContainer.innerHTML = `
-    <div>${iChingMessage}</div>
-    <div>${astroMessage}</div>
-    <div>${lunarMessage}</div>
-    <div style="margin-top:20px; font-style: italic;">${absurd}</div>
+    <div style="text-align:center; margin-bottom:8px;">${iChingMessage}</div>
+    <div style="text-align:center; margin-bottom:8px;">${astroMessage}</div>
+    <div style="text-align:center; margin-bottom:20px;">${lunarAligned}</div>
+    <div style="text-align:center; font-style: italic; color: #555;">${absurd}</div>
   `;
 
   localStorage.setItem('lastVisitTime', now.getTime().toString());
   breathButton.disabled = true;
+  breathCountDisplay.textContent = '';
 }
 
 function registerBreath() {
@@ -102,7 +148,17 @@ function registerBreath() {
   }
 }
 
-// Breath button interaction: hold or spacebar press
+function resetCycle() {
+  breathCount = 0;
+  hasCompletedCycle = false;
+  messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
+  breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
+  breathButton.disabled = false;
+  lastVisitTime = null;
+  localStorage.removeItem('lastVisitTime');
+}
+
+// Breath interaction (spacebar or button hold/tap)
 breathButton.addEventListener('mousedown', () => {
   if (breathHeld || hasCompletedCycle) return;
   breathStart = Date.now();
@@ -130,6 +186,7 @@ breathButton.addEventListener('touchend', () => {
   if (heldDuration >= holdThreshold) registerBreath();
 });
 
+// Spacebar support
 document.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && !breathHeld && !hasCompletedCycle) {
     breathStart = Date.now();
@@ -147,43 +204,23 @@ document.addEventListener('keyup', (e) => {
   }
 });
 
-// Reset button
+// Reset button creation and event
+const resetButton = document.createElement('button');
+resetButton.id = 'reset-button';
+resetButton.textContent = 'Reset Cycle';
+resetButton.style.marginTop = '15px';
+resetButton.style.padding = '8px 16px';
+resetButton.style.fontSize = '1em';
+resetButton.style.borderRadius = '8px';
+resetButton.style.cursor = 'pointer';
+resetButton.style.border = '1px solid #ccc';
+resetButton.style.background = '#f0f0f0';
+
 resetButton.addEventListener('click', () => {
-  breathCount = 0;
-  hasCompletedCycle = false;
-  breathCountDisplay.textContent = "";
-  messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
-  breathButton.disabled = false;
+  resetCycle();
 });
 
-// Load JSON files and initialize
-async function loadJSON(path) {
-  try {
-    const response = await fetch(path);
-    if (!response.ok) throw new Error(`Failed to load ${path}`);
-    return await response.json();
-  } catch (err) {
-    console.error(err);
-    return null;
-  }
-}
+document.body.appendChild(resetButton);
 
-async function init() {
-  iching = await loadJSON('iching.json') || {};
-  astrocarto = await loadJSON('astrocarto.json') || {};
-  lunarReflections = await loadJSON('lunar.json') || {};
-  absurdEndings = await loadJSON('absurd.json') || [];
-
-  // After loading, check cooldown and set UI
-  if (isCooldownActive()) {
-    messageContainer.textContent = "Breath cycle completed. Come back later.";
-    breathButton.disabled = true;
-  } else {
-    messageContainer.textContent = "Hold spacebar or tap & hold with each breath";
-    breathButton.disabled = false;
-    breathCountDisplay.textContent = `Breaths: ${breathCount}/${requiredBreaths}`;
-  }
-}
-
-// Start the app
-init();
+// Initial load
+loadData();

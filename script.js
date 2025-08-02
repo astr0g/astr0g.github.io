@@ -73,7 +73,7 @@ function doBreath() {
   startButton.style.transform = 'scale(1.2)';
   //breathVisual.style.transform = 'scale(1.2)';
   messageContainer.textContent = '...in...';
-  messageContainer.style.transform = 'opacity(1s ease-in-out)';
+  //messageContainer.style.transform = 'opacity(1s ease-in-out)';
   setTimeout(() => {
     startButton.style.transform = 'scale(1)';
     //breathVisual.style.transform = 'scale(1)';

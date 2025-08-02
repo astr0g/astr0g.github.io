@@ -24,14 +24,14 @@ body {
 button {
   padding: 0px 0px;
   margin: 30px;
-  font-size: 1rem;
+  font-size: 1.2rem;
   cursor: pointer;
   width: 150px;
   height: 150px;
   border-radius: 50%;
   border: none;
   background-color: #ffcc33;
-  opacity: 0.75;
+  opacity: 0.9;
   /* transition: transform 4s ease-in-out; */
 }
 

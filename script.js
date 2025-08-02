@@ -106,11 +106,11 @@ function displayMessages() {
   //resetButton.style.display = 'inline-block';
 }
 
-//resetButton.addEventListener('click', () => {
-  //messageContainer.textContent = 'sync with breath';
-  //resetButton.style.display = 'none';
-  //startButton.style.display = 'inline-block';
-});
+/* resetButton.addEventListener('click', () => {
+  messageContainer.textContent = 'sync with breath';
+  resetButton.style.display = 'none';
+  startButton.style.display = 'inline-block';
+}); */
 
 startButton.addEventListener('click', () => {
   startBreathCycle();

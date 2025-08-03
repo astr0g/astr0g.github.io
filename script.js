@@ -67,10 +67,11 @@ function getIchingKeyForToday() {
 
 function startBreathCycle() {
   breathCount = 0;
-  startButton.disabled = true;       // disable during cycle
-  startButton.style.opacity = '0.6'; // fade button
+  startButton.disabled = true;
+  startButton.style.opacity = '0.6';
   startButton.textContent = '...in...';
   messageContainer.textContent = '';
+  messageContainer.classList.remove('show'); // reset fade-in for message
   doBreath();
 }
 
@@ -80,12 +81,10 @@ function doBreath() {
     return;
   }
 
-  // Scale button up & show "in" text on button
   startButton.style.transform = 'scale(1.2)';
   startButton.textContent = '...in...';
 
   setTimeout(() => {
-    // Scale back & show "out" text on button
     startButton.style.transform = 'scale(1)';
     startButton.textContent = '...out...';
 
@@ -93,7 +92,6 @@ function doBreath() {
       breathCount++;
       doBreath();
     }, 4000);
-
   }, 4000);
 }
 
@@ -109,7 +107,6 @@ function displayMessages() {
   const astroHint = astroMessages[astroKey]?.hint || 'The stars say nothing for now.';
   const absurd = pickRandom(absurdMessages.absurd_reflections || ['Reality winks.']);
 
-  // I Ching hexagram for today
   const ichingKey = getIchingKeyForToday();
   let ichingMsg = "No hexagram today.";
   if (ichingKey && ichingMessages[ichingKey]) {
@@ -124,11 +121,14 @@ function displayMessages() {
     <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
   `;
 
+  // Trigger fade-in
+  messageContainer.classList.add('show');
+
   // Reset start button
   startButton.textContent = 'now';
   startButton.style.opacity = '0.9';
   startButton.style.transform = 'scale(1)';
-  startButton.disabled = false;   // enable for next cycle
+  startButton.disabled = false;
 }
 
 startButton.addEventListener('click', () => {

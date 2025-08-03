@@ -30,9 +30,10 @@ button {
   height: 150px;
   border-radius: 50%;
   border: none;
+  color: #121212;
   background-color: #ffcc33;
-  opacity: 0.9;
-  /* transition: transform 4s ease-in-out; */
+  opacity: 0.75;
+  ransition: transform 4s ease-in-out;
 }
 
 /* #breath-visual {

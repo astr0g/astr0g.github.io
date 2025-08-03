@@ -9,7 +9,7 @@ let astroMessages = null;
 let absurdMessages = null;
 let ichingMessages = null;
 
-startButton.disabled = true;
+startButton.disabled = true; // Disable start until data loads
 
 async function loadJSON(file) {
   const response = await fetch(file);
@@ -22,12 +22,21 @@ async function loadAllMessages() {
     astroMessages = await loadJSON('astrocart.json');
     absurdMessages = await loadJSON('absurd.json');
     ichingMessages = await loadJSON('iching.json');
-    startButton.disabled = false;
-    messageContainer.textContent = 'contact';
+    startButton.disabled = false; // Enable once all loaded
+    messageContainer.textContent = 'sync breath';
+    fadeInMessage();
   } catch (error) {
     messageContainer.textContent = 'Error loading messages. Try again later.';
     console.error('Error loading JSON files:', error);
   }
+}
+
+function fadeInMessage() {
+  messageContainer.classList.add('show');
+}
+
+function fadeOutMessage() {
+  messageContainer.classList.remove('show');
 }
 
 function getMoonPhaseLabel() {
@@ -56,80 +65,96 @@ function pickRandomKey(obj) {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
+// NEW function to get today's hexagram with string keys fix
+function getTodaysHexagram() {
+  // Use current day of year (1–365/366)
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const diff = now - start;
+  const oneDay = 1000 * 60 * 60 * 24;
+  const dayOfYear = Math.floor(diff / oneDay);
+
+  // Map dayOfYear (mod 64, 1-based)
+  const hexNum = ((dayOfYear % 64) + 1).toString();
+
+  if (ichingMessages && ichingMessages[hexNum]) {
+    return ichingMessages[hexNum];
+  }
+  return null;
+}
+
 function startBreathCycle() {
   breathCount = 0;
-  messageContainer.textContent = '';
-  startButton.disabled = true;
   startButton.style.opacity = '0.6';
-  doBreath();
+  startButton.style.transform = 'scale(1.2)';
+  updateButtonText('Clear exhale...');
+  fadeInMessage();
+  setTimeout(() => {
+    doBreath();
+  }, 3000); // 3 sec clearing exhale delay
+}
+
+function updateButtonText(text) {
+  startButton.textContent = text;
 }
 
 function doBreath() {
-  if (breathCount === 0) {
-    animateBreathCycle('...clear...', () => {
-      setTimeout(() => {
-        breathCount++;
-        doBreath();
-      }, 1000);
-    });
-    return;
-  }
-
-  if (breathCount > totalBreaths) {
+  if (breathCount >= totalBreaths) {
     displayMessages();
     return;
   }
 
-  animateBreathCycle('...in...', () => {
-    setTimeout(() => {
-      animateBreathCycle('...out...', () => {
-        breathCount++;
-        setTimeout(doBreath, 1000);
-      });
-    }, 4000);
-  });
-}
+  updateButtonText('...in...');
+  fadeInMessage();
+  startButton.style.transform = 'scale(1.2)';
 
-function animateBreathCycle(text, callback) {
-  startButton.style.opacity = '0.6';
-  startButton.classList.remove('fade');
-  void startButton.offsetWidth;
-  startButton.classList.add('fade');
-  startButton.textContent = text;
   setTimeout(() => {
-    callback();
-  }, 1000);
+    updateButtonText('...out...');
+    fadeInMessage();
+    startButton.style.transform = 'scale(1)';
+    
+    breathCount++;
+    setTimeout(() => {
+      doBreath();
+    }, 3500);
+  }, 3500);
 }
 
 function displayMessages() {
+  startButton.style.opacity = '0.9';
+  startButton.style.transform = 'scale(1)';
+  
+  if (!lunarMessages || !astroMessages || !absurdMessages || !ichingMessages) {
+    messageContainer.textContent = 'Something went wrong. Please refresh.';
+    fadeInMessage();
+    return;
+  }
+
   const moonPhase = getMoonPhaseLabel();
   const lunarMsg = pickRandom(lunarMessages[moonPhase]?.aligned || ['Moon is shy.']);
   const astroKey = pickRandomKey(astroMessages);
   const astroHint = astroMessages[astroKey]?.hint || 'The stars say nothing for now.';
   const absurd = pickRandom(absurdMessages.absurd_reflections || ['Reality winks.']);
-  const ichingHex = pickRandom(ichingMessages.hexagrams || []);
-  const ichingMsg = ichingHex
-    ? `Hexagram ${ichingHex.number}: ${ichingHex.name}<br><em>${ichingHex.judgment}</em>`
-    : 'No hexagram today.';
+  const hexagram = getTodaysHexagram();
 
   messageContainer.innerHTML = `
     <div>${lunarMsg}</div>
     <div style="margin-top: 10px;">${astroHint}</div>
-    <div style="margin-top: 10px;">${ichingMsg}</div>
+    <div style="margin-top: 10px; font-weight: bold; margin-top: 20px;">
+      ${hexagram
+        ? `I Ching: ${hexagram.name} — ${hexagram.direction}`
+        : 'No hexagram for today.'}
+    </div>
     <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
   `;
 
-  messageContainer.classList.remove('show');
-  void messageContainer.offsetWidth;
-  messageContainer.classList.add('show');
-
-  startButton.style.opacity = '0.9';
-  startButton.disabled = false;
-  startButton.textContent = 'again?';
+  fadeInMessage();
 }
 
 startButton.addEventListener('click', () => {
-  startBreathCycle();
+  if (breathCount === 0) {
+    startBreathCycle();
+  }
 });
 
 loadAllMessages();

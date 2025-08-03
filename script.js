@@ -3,8 +3,6 @@ const totalBreaths = 3;
 
 const messageContainer = document.getElementById('message-container');
 const startButton = document.getElementById('start-button');
-//const resetButton = document.getElementById('reset-button');
-//const breathVisual = document.getElementById('breath-visual');
 
 let lunarMessages = null;
 let astroMessages = null;
@@ -24,6 +22,7 @@ async function loadAllMessages() {
     absurdMessages = await loadJSON('absurd.json');
     startButton.disabled = false; // Enable once all loaded
     messageContainer.textContent = 'contact';
+    fadeIn(startButton);
   } catch (error) {
     messageContainer.textContent = 'Error loading messages. Try again later.';
     console.error('Error loading JSON files:', error);
@@ -56,11 +55,22 @@ function pickRandomKey(obj) {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
+// Fade utility functions
+function fadeIn(element) {
+  element.classList.remove('fade-out');
+  element.classList.add('fade-in');
+}
+
+function fadeOut(element) {
+  element.classList.remove('fade-in');
+  element.classList.add('fade-out');
+}
+
 function startBreathCycle() {
   breathCount = 0;
   messageContainer.textContent = '...in...';
-  //startButton.style.display = 'none';
-  //resetButton.style.display = 'none';
+  fadeIn(messageContainer);
+  fadeOut(startButton);
   doBreath();
 }
 
@@ -71,14 +81,13 @@ function doBreath() {
   }
 
   startButton.style.transform = 'scale(1.2)';
-  //breathVisual.style.transform = 'scale(1.2)';
-  messageContainer.style.opacity = '1';
   messageContainer.textContent = '...in...';
+  fadeIn(messageContainer);
+
   setTimeout(() => {
     startButton.style.transform = 'scale(1)';
-    messageContainer.style.opacity = '1';
-    //breathVisual.style.transform = 'scale(1)';
     messageContainer.textContent = '...out...';
+    fadeIn(messageContainer);
     setTimeout(() => {
       breathCount++;
       doBreath();
@@ -103,15 +112,8 @@ function displayMessages() {
     <div style="margin-top: 10px;">${astroHint}</div>
     <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
   `;
-
-  //resetButton.style.display = 'inline-block';
+  fadeIn(messageContainer);
 }
-
-/* resetButton.addEventListener('click', () => {
-  messageContainer.textContent = 'sync with breath';
-  resetButton.style.display = 'none';
-  startButton.style.display = 'inline-block';
-}); */
 
 startButton.addEventListener('click', () => {
   startBreathCycle();

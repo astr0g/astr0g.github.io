@@ -20,7 +20,7 @@ body {
   font-size: 1.2rem;
   margin-bottom: 20px;
   opacity: 0;
-  transition: transition: opacity 4s ease-in-out;
+  transition: opacity 2s ease-in-out;
 }
 
 #message-container.show {
@@ -39,17 +39,16 @@ button {
   color: #121212;
   background-color: #ffcc33;
   opacity: 0.75;
-  transition: transform 4s ease-in-out;
+  transition: transform 4s ease-in-out, opacity 2s ease-in-out;
 }
 
-/* #breath-visual {
-  margin-top: 30px;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background-color: #ffcc33;
-  opacity: 0.8;
-  transition: transform 4s ease-in-out;
-  margin-left: auto;
-  margin-right: auto;
-} */
+/* Fade utility classes */
+.fade-in {
+  opacity: 1 !important;
+  pointer-events: auto;
+}
+
+.fade-out {
+  opacity: 0 !important;
+  pointer-events: none;
+}

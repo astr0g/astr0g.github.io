@@ -38,6 +38,7 @@ button {
   line-height: 120px; /* centers text vertically */
   border-radius: 50%;
   border: solid;
+  border-width:1.2rem;
   border-color: #333;
   color: #121212;
   background-color: #ffcc33;

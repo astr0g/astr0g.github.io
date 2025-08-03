@@ -1,3 +1,102 @@
+let breathCount = 0;
+const totalBreaths = 3;
+
+const messageContainer = document.getElementById('message-container');
+const startButton = document.getElementById('start-button');
+
+let lunarMessages = null;
+let astroMessages = null;
+let absurdMessages = null;
+let ichingMessages = null;
+
+startButton.disabled = true; // Disable start until data loads
+
+async function loadJSON(file) {
+  const response = await fetch(file);
+  return await response.json();
+}
+
+async function loadAllMessages() {
+  try {
+    lunarMessages = await loadJSON('lunar.json');
+    astroMessages = await loadJSON('astrocart.json');
+    absurdMessages = await loadJSON('absurd.json');
+    ichingMessages = await loadJSON('iching.json');
+    startButton.disabled = false; // Enable once all loaded
+    messageContainer.textContent = 'sync breath';
+  } catch (error) {
+    messageContainer.textContent = 'Error loading messages. Try again later.';
+    console.error('Error loading JSON files:', error);
+  }
+}
+
+function getMoonPhaseLabel() {
+  const now = new Date();
+  const synodicMonth = 29.53058867;
+  const newMoon = new Date('2025-07-21T18:17:00Z');
+  const daysSince = (now - newMoon) / (1000 * 60 * 60 * 24);
+  const currentPhase = (daysSince % synodicMonth) / synodicMonth;
+
+  if (currentPhase < 0.0625 || currentPhase >= 0.9375) return 'new_moon';
+  if (currentPhase < 0.1875) return 'waxing_crescent';
+  if (currentPhase < 0.3125) return 'first_quarter';
+  if (currentPhase < 0.4375) return 'waxing_gibbous';
+  if (currentPhase < 0.5625) return 'full_moon';
+  if (currentPhase < 0.6875) return 'waning_gibbous';
+  if (currentPhase < 0.8125) return 'last_quarter';
+  return 'waning_crescent';
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function pickRandomKey(obj) {
+  const keys = Object.keys(obj);
+  return keys[Math.floor(Math.random() * keys.length)];
+}
+
+function getIchingKeyForToday() {
+  const today = new Date();
+  const startOfYear = new Date(today.getFullYear(), 0, 0);
+  const diff = today - startOfYear;
+  const oneDay = 1000 * 60 * 60 * 24;
+  const dayOfYear = Math.floor(diff / oneDay);
+  return ((dayOfYear % 64) + 1).toString();
+}
+
+function startBreathCycle() {
+  breathCount = 0;
+  startButton.disabled = true;       // disable during cycle
+  startButton.style.opacity = '0.6'; // fade button
+  startButton.textContent = '...in...';
+  messageContainer.textContent = '';
+  doBreath();
+}
+
+function doBreath() {
+  if (breathCount >= totalBreaths) {
+    displayMessages();
+    return;
+  }
+
+  // Scale button up & show "in" text on button
+  startButton.style.transform = 'scale(1.2)';
+  startButton.textContent = '...in...';
+
+  setTimeout(() => {
+    // Scale back & show "out" text on button
+    startButton.style.transform = 'scale(1)';
+    startButton.textContent = '...out...';
+
+    setTimeout(() => {
+      breathCount++;
+      doBreath();
+    }, 4000);
+
+  }, 4000);
+}
+
 function displayMessages() {
   if (!lunarMessages || !astroMessages || !absurdMessages || !ichingMessages) {
     messageContainer.textContent = 'Something went wrong. Please refresh.';
@@ -10,7 +109,7 @@ function displayMessages() {
   const astroHint = astroMessages[astroKey]?.hint || 'The stars say nothing for now.';
   const absurd = pickRandom(absurdMessages.absurd_reflections || ['Reality winks.']);
 
-  // I Ching logic - select today's hexagram or show fallback message
+  // I Ching hexagram for today
   const ichingKey = getIchingKeyForToday();
   let ichingMsg = "No hexagram today.";
   if (ichingKey && ichingMessages[ichingKey]) {
@@ -25,9 +124,15 @@ function displayMessages() {
     <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
   `;
 
-  // Reset button text, scale, and opacity for next cycle
+  // Reset start button
   startButton.textContent = 'now';
   startButton.style.opacity = '0.9';
   startButton.style.transform = 'scale(1)';
-  startButton.disabled = false; // re-enable button
+  startButton.disabled = false;   // enable for next cycle
 }
+
+startButton.addEventListener('click', () => {
+  startBreathCycle();
+});
+
+loadAllMessages();

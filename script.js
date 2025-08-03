@@ -78,17 +78,17 @@ function doBreath() {
     return;
   }
 
-  // Phase: Inhale
+  // Phase: Exhale
   startButton.style.transform = 'scale(1.2)';
-  messageContainer.textContent = '...in...';
+  messageContainer.textContent = '...out...';
   fadeIn(messageContainer);
 
   setTimeout(() => {
-    // Phase: Exhale
+    // Phase: Inhale
     startButton.style.transform = 'scale(1)';
     fadeOut(messageContainer);
     setTimeout(() => {
-      messageContainer.textContent = '...out...';
+      messageContainer.textContent = '...in...';
       fadeIn(messageContainer);
       setTimeout(() => {
         fadeOut(messageContainer);

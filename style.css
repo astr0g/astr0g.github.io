@@ -33,7 +33,7 @@ button {
   color: #121212;
   background-color: #ffcc33;
   opacity: 0.75;
-  ransition: transform 4s ease-in-out;
+  transition: transform 4s ease-in-out;
 }
 
 /* #breath-visual {

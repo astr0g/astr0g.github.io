@@ -8,7 +8,7 @@ let lunarMessages = null;
 let astroMessages = null;
 let absurdMessages = null;
 
-startButton.disabled = true; // Disable start until data loads
+startButton.disabled = true;
 
 async function loadJSON(file) {
   const response = await fetch(file);
@@ -20,12 +20,12 @@ async function loadAllMessages() {
     lunarMessages = await loadJSON('lunar.json');
     astroMessages = await loadJSON('astrocart.json');
     absurdMessages = await loadJSON('absurd.json');
-    startButton.disabled = false; // Enable once all loaded
+    startButton.disabled = false;
     messageContainer.textContent = 'contact';
-    fadeIn(startButton);
+    fadeIn(messageContainer);
   } catch (error) {
-    messageContainer.textContent = 'Error loading messages. Try again later.';
-    console.error('Error loading JSON files:', error);
+    messageContainer.textContent = 'Error loading messages.';
+    console.error('JSON load error:', error);
   }
 }
 
@@ -34,15 +34,15 @@ function getMoonPhaseLabel() {
   const synodicMonth = 29.53058867;
   const newMoon = new Date('2025-07-21T18:17:00Z');
   const daysSince = (now - newMoon) / (1000 * 60 * 60 * 24);
-  const currentPhase = (daysSince % synodicMonth) / synodicMonth;
+  const phase = (daysSince % synodicMonth) / synodicMonth;
 
-  if (currentPhase < 0.0625 || currentPhase >= 0.9375) return 'new_moon';
-  if (currentPhase < 0.1875) return 'waxing_crescent';
-  if (currentPhase < 0.3125) return 'first_quarter';
-  if (currentPhase < 0.4375) return 'waxing_gibbous';
-  if (currentPhase < 0.5625) return 'full_moon';
-  if (currentPhase < 0.6875) return 'waning_gibbous';
-  if (currentPhase < 0.8125) return 'last_quarter';
+  if (phase < 0.0625 || phase >= 0.9375) return 'new_moon';
+  if (phase < 0.1875) return 'waxing_crescent';
+  if (phase < 0.3125) return 'first_quarter';
+  if (phase < 0.4375) return 'waxing_gibbous';
+  if (phase < 0.5625) return 'full_moon';
+  if (phase < 0.6875) return 'waning_gibbous';
+  if (phase < 0.8125) return 'last_quarter';
   return 'waning_crescent';
 }
 
@@ -55,7 +55,6 @@ function pickRandomKey(obj) {
   return keys[Math.floor(Math.random() * keys.length)];
 }
 
-// Fade utility functions
 function fadeIn(element) {
   element.classList.remove('fade-out');
   element.classList.add('fade-in');
@@ -68,44 +67,49 @@ function fadeOut(element) {
 
 function startBreathCycle() {
   breathCount = 0;
-  messageContainer.textContent = '...in...';
-  fadeIn(messageContainer);
-  fadeOut(startButton);
+  buttonFadeToLow();
   doBreath();
 }
 
 function doBreath() {
   if (breathCount >= totalBreaths) {
+    buttonFadeToFull();
     displayMessages();
     return;
   }
 
+  // Phase: Inhale
   startButton.style.transform = 'scale(1.2)';
   messageContainer.textContent = '...in...';
   fadeIn(messageContainer);
 
   setTimeout(() => {
+    // Phase: Exhale
     startButton.style.transform = 'scale(1)';
-    messageContainer.textContent = '...out...';
-    fadeIn(messageContainer);
+    fadeOut(messageContainer);
     setTimeout(() => {
-      breathCount++;
-      doBreath();
-    }, 4000);
-  }, 4000);
+      messageContainer.textContent = '...out...';
+      fadeIn(messageContainer);
+      setTimeout(() => {
+        fadeOut(messageContainer);
+        breathCount++;
+        doBreath();
+      }, 4000); // Hold out
+    }, 400); // Short pause between in/out text
+  }, 4000); // Hold in
 }
 
 function displayMessages() {
   if (!lunarMessages || !astroMessages || !absurdMessages) {
-    messageContainer.textContent = 'Something went wrong. Please refresh.';
+    messageContainer.textContent = 'Something went wrong.';
     return;
   }
 
   const moonPhase = getMoonPhaseLabel();
-  const lunarMsg = pickRandom(lunarMessages[moonPhase]?.aligned || ['Moon is shy.']);
+  const lunarMsg = pickRandom(lunarMessages[moonPhase]?.aligned || ['Moon is quiet.']);
   const astroKey = pickRandomKey(astroMessages);
-  const astroHint = astroMessages[astroKey]?.hint || 'The stars say nothing for now.';
-  const absurd = pickRandom(absurdMessages.absurd_reflections || ['Reality winks.']);
+  const astroHint = astroMessages[astroKey]?.hint || 'Nothing stirs.';
+  const absurd = pickRandom(absurdMessages.absurd_reflections || ['All is well.']);
 
   messageContainer.innerHTML = `
     <div>${lunarMsg}</div>
@@ -113,6 +117,14 @@ function displayMessages() {
     <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
   `;
   fadeIn(messageContainer);
+}
+
+function buttonFadeToLow() {
+  startButton.style.opacity = '0.6';
+}
+
+function buttonFadeToFull() {
+  startButton.style.opacity = '0.9';
 }
 
 startButton.addEventListener('click', () => {

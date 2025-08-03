@@ -20,7 +20,7 @@ body {
   font-size: 1.5rem;
   margin-bottom: 20px;
   opacity: 0;
-  transition: opacity 2s ease-in-out;
+  transition: opacity 4s ease-in-out;
 }
 
 #message-container.show {
@@ -39,7 +39,7 @@ button {
   opacity: 0.9;
   transition:
     transform 4s ease-in-out,
-    opacity 2s ease-in-out;
+    opacity 4s ease-in-out;
 }
 
 /* Utility classes for fading text and changing button opacity */

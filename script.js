@@ -68,7 +68,16 @@ function fadeOut(element) {
 function startBreathCycle() {
   breathCount = 0;
   buttonFadeToLow();
-  doBreath();
+
+  // Clearing exhale before breath cycle
+  messageContainer.textContent = '...clearing...';
+  fadeIn(messageContainer);
+  setTimeout(() => {
+    fadeOut(messageContainer);
+    setTimeout(() => {
+      doBreath(); // Start first full breath after clearing
+    }, 1000);
+  }, 2000);
 }
 
 function doBreath() {
@@ -78,25 +87,27 @@ function doBreath() {
     return;
   }
 
-  // Phase: Inhale
+  // Inhale
   startButton.style.transform = 'scale(1.2)';
   messageContainer.textContent = '...in...';
   fadeIn(messageContainer);
 
   setTimeout(() => {
-    // Phase: Exhale
-    startButton.style.transform = 'scale(1)';
     fadeOut(messageContainer);
+
+    // Exhale after short pause
     setTimeout(() => {
+      startButton.style.transform = 'scale(1)';
       messageContainer.textContent = '...out...';
       fadeIn(messageContainer);
+
       setTimeout(() => {
         fadeOut(messageContainer);
         breathCount++;
-        doBreath();
-      }, 3500); // Hold out
-    }, 1000); // Short pause between in/out text
-  }, 3500); // Hold in
+        setTimeout(doBreath, 1000); // Space between breaths
+      }, 4000); // Duration of exhale text visible
+    }, 400); // Pause between "in" and "out"
+  }, 4000); // Duration of inhale
 }
 
 function displayMessages() {

@@ -78,25 +78,25 @@ function doBreath() {
     return;
   }
 
-  // Phase: Exhale
+  // Phase: Inhale
   startButton.style.transform = 'scale(1.2)';
-  messageContainer.textContent = '...out...';
+  messageContainer.textContent = '...in...';
   fadeIn(messageContainer);
 
   setTimeout(() => {
-    // Phase: Inhale
+    // Phase: Exhale
     startButton.style.transform = 'scale(1)';
     fadeOut(messageContainer);
     setTimeout(() => {
-      messageContainer.textContent = '...in...';
+      messageContainer.textContent = '...out...';
       fadeIn(messageContainer);
       setTimeout(() => {
         fadeOut(messageContainer);
         breathCount++;
         doBreath();
-      }, 4000); // Hold out
+      }, 3500); // Hold out
     }, 1000); // Short pause between in/out text
-  }, 4000); // Hold in
+  }, 3500); // Hold in
 }
 
 function displayMessages() {

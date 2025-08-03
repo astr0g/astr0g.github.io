@@ -1,5 +1,5 @@
 let breathCount = 0;
-const totalBreaths = 3;
+const totalBreaths = 4;
 
 const messageContainer = document.getElementById('message-container');
 const startButton = document.getElementById('start-button');
@@ -79,13 +79,13 @@ function doBreath() {
   }
 
   // Phase: Exhale
-  startButton.style.transform = 'scale(1.2)';
+  startButton.style.transform = 'scale(1)';
   messageContainer.textContent = '...out...';
   fadeIn(messageContainer);
 
   setTimeout(() => {
     // Phase: Inhale
-    startButton.style.transform = 'scale(1)';
+    startButton.style.transform = 'scale(1.2)';
     fadeOut(messageContainer);
     setTimeout(() => {
       messageContainer.textContent = '...in...';

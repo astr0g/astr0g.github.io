@@ -18,7 +18,7 @@ body {
 
 #message-container {
   font-size: 1.2rem;
-  min-height: 120px; /* prevents layout shift */
+  min-height: 150px; /* prevents layout shift */
   margin-bottom: 20px;
   opacity: 0;
   transition: opacity 3.5s ease-in-out;

@@ -81,8 +81,8 @@ function doBreath() {
     setTimeout(() => {
       breathCount++;
       doBreath();
-    }, 4200);
-  }, 4200);
+    }, 4000);
+  }, 4000);
 }
 
 function displayMessages() {

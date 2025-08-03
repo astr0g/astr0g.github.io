@@ -18,6 +18,7 @@ body {
 
 #message-container {
   font-size: 1.2rem;
+  min-height: 100px; /* prevents layout shift */
   margin-bottom: 20px;
   opacity: 0;
   transition: opacity 3.5s ease-in-out;
@@ -34,6 +35,7 @@ button {
   cursor: pointer;
   width: 120px;
   height: 120px;
+  line-height: 120px; /* centers text vertically */
   border-radius: 50%;
   border: none;
   color: #121212;

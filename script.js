@@ -68,7 +68,7 @@ function getIchingKeyForToday() {
 function startBreathCycle() {
   breathCount = 0;
   startButton.disabled = true;
-  startButton.style.opacity = '0.6';
+  startButton.style.opacity = '0.9';
   startButton.textContent = '...in...';
   messageContainer.textContent = '';
   messageContainer.classList.remove('show'); // reset fade-in for message

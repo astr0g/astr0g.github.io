@@ -19,8 +19,12 @@ body {
 #message-container {
   font-size: 1.2rem;
   margin-bottom: 20px;
-  opacity: 0.5;
-  transition: transition: opacity 1s ease-in-out;
+  opacity: 0;
+  transition: transition: opacity 4s ease-in-out;
+}
+
+#message-container.show {
+  opacity: 1;
 }
 
 button {

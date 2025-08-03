@@ -17,31 +17,33 @@ body {
 }
 
 #message-container {
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   margin-bottom: 20px;
+  min-height: 1.2em;
   opacity: 0;
-  transition: opacity 1.5s ease-in-out;
-}
-
-.fade-in {
-  opacity: 1 !important;
-}
-
-.fade-out {
-  opacity: 0 !important;
+  transition: opacity 1s ease-in-out;
 }
 
 button {
-  font-size: 1.2rem;
+  padding: 0;
+  margin: 30px;
+  font-size: 1rem;
   cursor: pointer;
-  width: 120px;
-  height: 120px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   border: none;
-  color: #121212;
   background-color: #ffcc33;
   opacity: 0.9;
-  transition:
-    transform 4s ease-in-out,
-    opacity 2s ease-in-out;
+  transition: transform 4s ease-in-out, opacity 1s ease-in-out;
+}
+
+/* Button text fade */
+button.fade {
+  opacity: 0.6;
+}
+
+button span {
+  display: inline-block;
+  transition: opacity 1s ease-in-out;
 }

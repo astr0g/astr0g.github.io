@@ -21,7 +21,7 @@ body {
   min-height: 150px; /* prevents layout shift */
   margin-bottom: 20px;
   opacity: 0;
-  transition: opacity 4s ease-in-out;
+  transition: opacity 3.5s ease-in-out;
 }
 
 #message-container.show {
@@ -40,7 +40,7 @@ button {
   border-style: solid;
   border-color: #f9f9f9;
   border-width: 0.6rem;
-  color: #121212;
+  /* color: #121212; */
   background-color: #dedede;
   opacity: 1;
   transition: transform 3.5s ease-in-out, opacity 3.5s ease-in-out;

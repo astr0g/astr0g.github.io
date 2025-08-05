@@ -1,83 +1,74 @@
-/* Mobile-first styles */
-
 html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
-    Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  background: #f6f6f6;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  color: #121212;
+  overflow: hidden;
+  font-family: sans-serif;
+  background-color: #f8f8f8;
+  color: #222;
 }
 
-#fractal-canvas {
+#background-canvas {
   position: fixed;
-  top: 0; left: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none; /* so clicks pass through */
-  z-index: 0;
-  background: white;
-  opacity: 0.15;
-  transition: opacity 1s ease;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
 }
 
 #container {
-  position: relative;
-  z-index: 10;
-  max-width: 90vw;
-  margin: 0 auto;
-  padding: 2rem 1rem 4rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  min-height: 100vh;
   justify-content: center;
+  align-items: center;
+  height: 100%;
   text-align: center;
-}
-
-#start-button {
-  font-size: 1.5rem;
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  border: 0.5rem solid #dedede;
-  background-color: #dedede;
-  cursor: pointer;
-  transition: transform 0.3s ease, opacity 0.3s ease;
-  margin-bottom: 2rem;
-  user-select: none;
-}
-
-#start-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 #message-container {
-  font-size: 1.1rem;
-  line-height: 1.5;
-  max-width: 400px;
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+  max-width: 90vw;
+  transition: opacity 2s ease-in-out;
+}
+
+#message-container span.underline {
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+}
+
+#message-container span.underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 2px;
+  background: #222;
+  transform: scaleX(0);
+  transition: transform 0.5s ease;
+  transform-origin: left;
+}
+
+#message-container span.underline:hover::after {
+  transform: scaleX(1);
+}
+
+#start-button {
+  padding: 0;
+  margin-top: 30px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: none;
   color: #121212;
-  opacity: 0;
-  transition: opacity 3s ease-in-out;
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  min-height: 150px;
-  user-select: none;
-}
-
-#message-container.show {
-  opacity: 1;
-}
-
-.absurd-line {
-  font-style: italic;
-  margin-top: 1.5rem;
-  font-weight: 500;
-  color: #222;
+  background-color: #ffcc33;
+  opacity: 0.9;
+  transition: transform 0.5s ease, opacity 0.5s ease;
 }

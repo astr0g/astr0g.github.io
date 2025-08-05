@@ -1,6 +1,6 @@
 body {
   font-family: sans-serif;
-  background-color: #f0f0f0;
+  background-color: #f8f8f8;
   color: #212121;
   display: flex;
   flex-direction: column;
@@ -38,7 +38,7 @@ button {
   /* line-height: 120px; */ /* centers text vertically */
   border-radius: 50%;
   border-style: solid;
-  border-color: #e6e6e6;
+  border-color: #cecece;
   border-width: 0.9rem;
   /* color: #fff69c; */
   background-color: #e0e0e0;

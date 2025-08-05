@@ -18,7 +18,8 @@ body {
 }
 
 #message-container {
-  font-size: 1rem;font-spacing: 
+  font-size: 1rem;
+  letter-spacing: 1.2rem;
   min-height: 150px; /* prevents layout shift */
   margin-bottom: 20px;
   opacity: 0;

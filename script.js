@@ -3,6 +3,8 @@ const totalBreaths = 3;
 
 const messageContainer = document.getElementById('message-container');
 const startButton = document.getElementById('start-button');
+const canvas = document.getElementById("fractal-canvas");
+const ctx = canvas.getContext("2d");
 
 let lunarMessages = null;
 let astroMessages = null;
@@ -135,11 +137,24 @@ function displayMessages() {
     ichingMsg = `${ichingData.name}: ${ichingData.direction}`;
   }
 
+  // Split absurd into two segments: subject and object
+  const absurdWords = absurd.split(" ");
+  const subjectWord = absurdWords[0] || "";
+  const objectWord = absurdWords.slice(1).join(" ") || "";
+
+  const absurdHtml = `
+    <div style="margin-top: 20px; font-style: italic;">
+      <span class="absurd-segment" onclick="handleSeedSelection('${subjectWord}')">${subjectWord}</span>
+      <span> </span>
+      <span class="absurd-segment" onclick="handleSeedSelection('${objectWord}')">${objectWord}</span>
+    </div>
+  `;
+
   messageContainer.innerHTML = `
     <div>${lunarMsg}</div>
     <div style="margin-top: 10px;">${astroHint}</div>
     <div style="margin-top: 10px; font-weight: bold;">${ichingMsg}</div>
-    <div id="absurd-line" style="margin-top: 20px; font-style: italic; cursor: pointer;" title="Click to seed fractal">${absurd}</div>
+    ${absurdHtml}
   `;
 
   // Trigger fade-in
@@ -151,11 +166,9 @@ function displayMessages() {
   startButton.style.transform = 'scale(1)';
   startButton.disabled = false;
 
-  // Attach click to absurd line for fractal seed
-  const absurdLineEl = document.getElementById("absurd-line");
-  absurdLineEl.addEventListener("click", () => {
-    handleAbsurdSeed(absurd);
-  });
+  // Clear canvas and hide initially
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  canvas.classList.remove("visible");
 }
 
 startButton.addEventListener('click', () => {
@@ -164,61 +177,67 @@ startButton.addEventListener('click', () => {
 
 loadAllMessages();
 
-function handleAbsurdSeed(absurdLine) {
-  // Parse first word as subject and rest as object
-  if (!absurdLine || !absurdLine.includes(" ")) return;
-
-  const [subject, ...rest] = absurdLine.split(" ");
-  const object = rest.join(" ");
-
-  // Randomly seed using subject or object depending on a simple random toggle
-  const seedWord = Math.random() < 0.5 ? subject : object;
-
-  drawSacredGeometry(seedWord);
+function handleSeedSelection(seedWord) {
+  drawFractal(seedWord);
 }
 
-function drawSacredGeometry(seedWord) {
-  const canvas = document.getElementById("fractal-canvas");
-  const ctx = canvas.getContext("2d");
+function drawFractal(seedWord) {
   canvas.classList.add("visible");
-
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "#121212"; // crisp black lines
-  ctx.lineWidth = 1.5;
+
+  // Default Parameters
+  let baseRadius = 120;
+  let depth = 4;
+  let color = "#111";
+  let symmetry = 4;
+
+  // Transformations based on seed
+  if (seedWord) {
+    const word = seedWord.toLowerCase();
+    if (["light", "clarity", "sun", "truth"].includes(word)) {
+      color = "#ffd700"; // golden
+      depth = 5;
+    } else if (["shadow", "grief", "loss", "silence"].includes(word)) {
+      color = "#444";
+      baseRadius = 100;
+      symmetry = 3;
+    } else if (["flow", "breath", "water", "time"].includes(word)) {
+      color = "#0077be"; // blue
+      baseRadius = 110;
+      symmetry = 5;
+    } else if (["fire", "rage", "spark", "action"].includes(word)) {
+      color = "#cc3300"; // red
+      depth = 3;
+      symmetry = 6;
+    } else {
+      // For unknown seeds, use a random palette
+      const colors = ["#aa00ff", "#00bfa5", "#ff4081", "#ff6f00"];
+      color = colors[Math.floor(Math.random() * colors.length)];
+    }
+  }
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.2;
+
+  function drawCircle(x, y, radius, currentDepth) {
+    if (currentDepth === 0 || radius < 1) return;
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.stroke();
+
+    const angleStep = (2 * Math.PI) / symmetry;
+    const newRadius = radius * 0.5;
+
+    for (let i = 0; i < symmetry; i++) {
+      const angle = i * angleStep;
+      const newX = x + radius * Math.cos(angle);
+      const newY = y + radius * Math.sin(angle);
+      drawCircle(newX, newY, newRadius, currentDepth - 1);
+    }
+  }
 
   const centerX = canvas.width / 2;
   const centerY = canvas.height / 2;
-
-  // Base parameters influenced by seed word length and first char code
-  const baseRadius = 100 + (seedWord.length * 5);
-  const petals = (seedWord.charCodeAt(0) % 6) + 5; // between 5 and 10 petals
-  const layers = 4;
-
-  // Draw circle helper
-  function drawCircle(x, y, r) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, 2 * Math.PI);
-    ctx.stroke();
-  }
-
-  // Draw petal shape helper
-  function drawPetal(cx, cy, r, angle) {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + r * Math.cos(angle - Math.PI / petals), cy + r * Math.sin(angle - Math.PI / petals));
-    ctx.lineTo(cx + r * Math.cos(angle + Math.PI / petals), cy + r * Math.sin(angle + Math.PI / petals));
-    ctx.closePath();
-    ctx.stroke();
-  }
-
-  // Draw concentric circles with petals
-  for(let layer = 0; layer < layers; layer++) {
-    const radius = baseRadius * (1 - layer * 0.18);
-    drawCircle(centerX, centerY, radius);
-
-    for(let i = 0; i < petals; i++) {
-      const angle = (2 * Math.PI / petals) * i;
-      drawPetal(centerX, centerY, radius, angle);
-    }
-  }
+  drawCircle(centerX, centerY, baseRadius, depth);
 }

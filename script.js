@@ -100,11 +100,11 @@ function doBreath() {
   }
 
   startButton.style.transform = 'scale(1.2)';
-  startButton.textContent = '...in...';
+  startButton.textContent = '...i n...';
 
   setTimeout(() => {
     startButton.style.transform = 'scale(1)';
-    startButton.textContent = '...out...';
+    startButton.textContent = '...o u t...';
 
     setTimeout(() => {
       breathCount++;
@@ -113,36 +113,6 @@ function doBreath() {
 
   }, 4000);
 }
-
-/* function startBreathCycle() {
-  breathCount = 0;
-  startButton.disabled = true;
-  startButton.style.opacity = '0.9';
-  startButton.textContent = '...in...';
-  messageContainer.textContent = '';
-  messageContainer.classList.remove('show'); // reset fade-in for message
-  doBreath();
-} */
-
-/* function doBreath() {
-  if (breathCount >= totalBreaths) {
-    displayMessages();
-    return;
-  }
-
-  startButton.style.transform = 'scale(1.2)';
-  startButton.textContent = '...in...';
-
-  setTimeout(() => {
-    startButton.style.transform = 'scale(1)';
-    startButton.textContent = '...out...';
-
-    setTimeout(() => {
-      breathCount++;
-      doBreath();
-    }, 4000);
-  }, 4000);
-} */
 
 function displayMessages() {
   if (!lunarMessages || !astroMessages || !absurdMessages || !ichingMessages) {

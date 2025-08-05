@@ -180,49 +180,8 @@ function displayMessages() {
   startButton.style.transform = 'scale(1)';
   startButton.disabled = false;
 
-  const absurd = pickRandom(absurdMessages.absurd_reflections || ['Reality winks.']);
-const absurdLine = absurd[0]; // Full absurd line (e.g., "The moon dances / the dust listens.")
-let absurdHTML = "";
-
-if (absurdLine.includes(" / ")) {
-  const [subject, object] = absurdLine.split(" / ");
-  absurdHTML = `
-    <div style="margin-top: 20px; font-style: italic;">
-      <span class="seed-select" data-seed="${subject.trim()}">${subject.trim()}</span>
-      <span> / </span>
-      <span class="seed-select" data-seed="${object.trim()}">${object.trim()}</span>
-    </div>
-  `;
-} else {
-  absurdHTML = `<div style="margin-top: 20px; font-style: italic;">${absurdLine}</div>`;
-}
-
-messageContainer.innerHTML = `
-  <div>${lunarMsg}</div>
-  <div style="margin-top: 10px;">${astroHint}</div>
-  <div style="margin-top: 10px; font-weight: bold;">${ichingMsg}</div>
-  ${absurdHTML}
-`;
-
-messageContainer.classList.add('show');
-
-// Add click listeners for seed spans
-document.querySelectorAll(".seed-select").forEach(span => {
-  span.addEventListener("click", () => {
-    const seed = span.getAttribute("data-seed");
-    handleSeedSelection(seed);
-  });
-
-  span.addEventListener("mouseover", () => {
-    span.style.textDecoration = "underline";
-    span.style.cursor = "pointer";
-  });
-
-  span.addEventListener("mouseout", () => {
-    span.style.textDecoration = "none";
-  });
-});
-
+  // Activate canvas fractal and seed options
+  prepareFractalAndSeedSelection(lunarMsg, astroHint, ichingMsg, absurd);
 }
 
 startButton.addEventListener('click', () => {
@@ -231,95 +190,66 @@ startButton.addEventListener('click', () => {
 
 loadAllMessages();
 
-/* function showSeedSelection(subject, object) {
-  const container = document.getElementById("seed-selection-container");
-  container.innerHTML = `
-    <div class="seed-text">Choose your seed:</div>
-    <button class="seed-button" onclick="handleSeedSelection('${subject}')">${subject}</button>
-    <button class="seed-button" onclick="handleSeedSelection('${object}')">${object}</button>
-  `;
-  container.style.display = "flex";
-} */
+function generateInitialFractal(context, seedWords) {
+  context.clearRect(0, 0, 1920, 1920);
+  context.fillStyle = "black";
+  context.fillRect(0, 0, 1920, 1920);
+  context.strokeStyle = "white";
 
-function handleSeedSelection(seedWord) {
-  document.getElementById("seed-selection-container").style.display = "none";
-  drawFractal(seedWord);
+  seedWords.forEach((word, i) => {
+    const angle = i * (Math.PI * 2 / seedWords.length);
+    const radius = 300 + i * 50;
+    const x = 960 + Math.cos(angle) * radius;
+    const y = 960 + Math.sin(angle) * radius;
+    context.beginPath();
+    context.arc(x, y, 30, 0, 2 * Math.PI);
+    context.stroke();
+    context.fillStyle = `hsl(${i * 60}, 100%, 70%)`;
+    context.fill();
+    context.font = "20px sans-serif";
+    context.fillStyle = "white";
+    context.fillText(word, x - 20, y + 5);
+  });
 }
 
-
-
-/* drawFractal(selectedSeedWord); */
-
-
-function drawFractal(seedWord) {
-  const canvas = document.getElementById("fractal-canvas");
-  const ctx = canvas.getContext("2d");
-  canvas.classList.add("visible");
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  // Default Parameters
-  let baseRadius = 280;
-  let depth = 4;
-  let color = "#111";
-  let symmetry = 4;
-
-  // Transformations based on seed
-  if (seedWord) {
-    const word = seedWord.toLowerCase();
-    if (["light", "clarity", "sun", "truth"].includes(word)) {
-      color = "#ffd700"; // golden
-      depth = 5;
-    } else if (["shadow", "grief", "loss", "silence"].includes(word)) {
-      color = "#444";
-      baseRadius = 240;
-      symmetry = 3;
-    } else if (["flow", "breath", "water", "time"].includes(word)) {
-      color = "#0077be"; // blue
-      baseRadius = 260;
-      symmetry = 5;
-    } else if (["fire", "rage", "spark", "action"].includes(word)) {
-      color = "#cc3300"; // red
-      depth = 3;
-      symmetry = 6;
-    } else {
-      // For unknown seeds, use a random palette
-      const colors = ["#aa00ff", "#00bfa5", "#ff4081", "#ff6f00"];
-      color = colors[Math.floor(Math.random() * colors.length)];
-    }
+function transformFractal(context, seed) {
+  // Basic transformation - add swirl with seed hash
+  const hash = [...seed].reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  for (let i = 0; i < 200; i++) {
+    const angle = i * 0.2;
+    const radius = i * 5;
+    const x = 960 + Math.cos(angle + hash) * radius;
+    const y = 960 + Math.sin(angle + hash) * radius;
+    context.beginPath();
+    context.arc(x, y, 2, 0, 2 * Math.PI);
+    context.fillStyle = `hsl(${(hash + i) % 360}, 100%, 60%)`;
+    context.fill();
   }
-
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.2;
-
-  function drawCircle(x, y, radius, currentDepth) {
-    if (currentDepth === 0 || radius < 1) return;
-
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, 2 * Math.PI);
-    ctx.stroke();
-
-    const angleStep = (2 * Math.PI) / symmetry;
-    const newRadius = radius * 0.5;
-
-    for (let i = 0; i < symmetry; i++) {
-      const angle = i * angleStep;
-      const newX = x + radius * Math.cos(angle);
-      const newY = y + radius * Math.sin(angle);
-      drawCircle(newX, newY, newRadius, currentDepth - 1);
-    }
-  }
-
-  const centerX = canvas.width / 2;
-  const centerY = canvas.height / 2;
-  drawCircle(centerX, centerY, baseRadius, depth);
 }
 
-/* function downloadFractal() {
-  const canvas = document.getElementById("fractal-canvas");
-  const link = document.createElement("a");
-  link.download = "your-fractal.jpg";
-  link.href = canvas.toDataURL("image/jpeg", 1.0);
-  link.click();
-} */
+function prepareFractalAndSeedSelection(lunarMsg, astroHint, ichingMsg, absurd) {
+  const canvas = document.getElementById('fractal-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.style.display = 'block';
+
+  const seedWords = [lunarMsg, astroHint, ichingMsg];
+  generateInitialFractal(ctx, seedWords);
+
+  const seedSelection = document.getElementById('seed-selection');
+  seedSelection.style.display = 'block';
+
+  const absurdParts = absurd.split(" ");
+  const seedSubject = absurdParts.slice(0, Math.floor(absurdParts.length / 2)).join(" ");
+  const seedObject = absurdParts.slice(Math.floor(absurdParts.length / 2)).join(" ");
+
+  document.getElementById('seed-subject').onclick = () => {
+    transformFractal(ctx, seedSubject);
+    seedSelection.style.display = 'none';
+  };
+  document.getElementById('seed-object').onclick = () => {
+    transformFractal(ctx, seedObject);
+    seedSelection.style.display = 'none';
+  };
+}
+
 

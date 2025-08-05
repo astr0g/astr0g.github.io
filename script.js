@@ -231,7 +231,7 @@ startButton.addEventListener('click', () => {
 
 loadAllMessages();
 
-function showSeedSelection(subject, object) {
+/* function showSeedSelection(subject, object) {
   const container = document.getElementById("seed-selection-container");
   container.innerHTML = `
     <div class="seed-text">Choose your seed:</div>
@@ -239,7 +239,7 @@ function showSeedSelection(subject, object) {
     <button class="seed-button" onclick="handleSeedSelection('${object}')">${object}</button>
   `;
   container.style.display = "flex";
-}
+} */
 
 function handleSeedSelection(seedWord) {
   document.getElementById("seed-selection-container").style.display = "none";

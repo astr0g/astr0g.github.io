@@ -1,7 +1,7 @@
 body {
   font-family: sans-serif;
-  background-color: #ccc;
-  color: #333;
+  background-color: #f6f6f6;
+  color: #333333;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -39,9 +39,9 @@ button {
   border-radius: 50%;
   border-style: solid;
   border-color: #666;
-  border-width: 0.9rem;
+  border-width: 0rem;
   color: #ccc;
-  background-color: #999;
+  background-color: #e6e6e6;
   opacity: 0.9;
   transition: transform 3.5s ease-in-out, opacity 3.5s ease-in-out;
 }

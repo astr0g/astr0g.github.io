@@ -64,15 +64,33 @@ function getIchingKeyForToday() {
   const dayOfYear = Math.floor(diff / oneDay);
   return ((dayOfYear % 64) + 1).toString();
 }
-
 function startBreathCycle() {
   breathCount = 0;
   startButton.disabled = true;
-  startButton.style.opacity = '0.9';
+  startButton.style.opacity = '0.4';
+  startButton.style.transform = 'scale(1)';
+  startButton.textContent = 'clearing...';
+  messageContainer.textContent = 'Take a clearing breath...';
+  messageContainer.classList.remove('show');
+
+  doClearingBreath();
+}
+
+function doClearingBreath() {
+  startButton.style.transform = 'scale(1.2)';
   startButton.textContent = '...in...';
-  messageContainer.textContent = '';
-  messageContainer.classList.remove('show'); // reset fade-in for message
-  doBreath();
+
+  setTimeout(() => {
+    startButton.style.transform = 'scale(1)';
+    startButton.textContent = '...out...';
+
+    setTimeout(() => {
+      breathCount = 0;
+      messageContainer.textContent = '';
+      doBreath(); // Begin main cycle
+    }, 4000);
+
+  }, 4000);
 }
 
 function doBreath() {
@@ -92,8 +110,39 @@ function doBreath() {
       breathCount++;
       doBreath();
     }, 4000);
+
   }, 4000);
 }
+
+//function startBreathCycle() {
+  breathCount = 0;
+  startButton.disabled = true;
+  startButton.style.opacity = '0.9';
+  startButton.textContent = '...in...';
+  messageContainer.textContent = '';
+  messageContainer.classList.remove('show'); // reset fade-in for message
+  doBreath();
+}//
+
+//function doBreath() {
+  if (breathCount >= totalBreaths) {
+    displayMessages();
+    return;
+  }
+
+  startButton.style.transform = 'scale(1.2)';
+  startButton.textContent = '...in...';
+
+  setTimeout(() => {
+    startButton.style.transform = 'scale(1)';
+    startButton.textContent = '...out...';
+
+    setTimeout(() => {
+      breathCount++;
+      doBreath();
+    }, 4000);
+  }, 4000);
+}//
 
 function displayMessages() {
   if (!lunarMessages || !astroMessages || !absurdMessages || !ichingMessages) {

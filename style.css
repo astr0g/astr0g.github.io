@@ -40,7 +40,7 @@ button {
   border: solid;
   border-color: #ffcc00;
   border-width:12px;
-  color: #f3f3f3;
+  color: #222;
   background-color: #ffcc33;
   opacity: 0.9;
   transition: transform 3.5s ease-in-out, opacity 3.5s ease-in-out;

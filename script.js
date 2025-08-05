@@ -1,80 +1,187 @@
-const startButton = document.getElementById("start-button");
-const messageContainer = document.getElementById("message-container");
-const canvas = document.getElementById("background-canvas");
-const ctx = canvas.getContext("2d");
+let breathCount = 0;
+const totalBreaths = 3;
 
-let width, height;
+const messageContainer = document.getElementById('message-container');
+const startButton = document.getElementById('start-button');
 
-function resizeCanvas() {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
+let lunarMessages = null;
+let astroMessages = null;
+let absurdMessages = null;
+let ichingMessages = null;
+
+startButton.disabled = true; // Disable start until data loads
+
+async function loadJSON(file) {
+  const response = await fetch(file);
+  return await response.json();
 }
-resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
 
-// Visual Generator: Inspired Symbol + Time-Based Entropy
-function generateVisual(finalMessage) {
-  ctx.clearRect(0, 0, width, height);
-
-  const seed = Date.now();
-  const text = finalMessage.join(" ");
-  const chars = text.length;
-
-  for (let i = 0; i < 150; i++) {
-    const angle = (i / 50) * Math.PI * 2;
-    const radius = (i % chars) * 2 + (seed % 100);
-    const x = width / 2 + radius * Math.cos(angle);
-    const y = height / 2 + radius * Math.sin(angle);
-
-    ctx.beginPath();
-    ctx.arc(x, y, 2 + (i % 3), 0, 2 * Math.PI);
-    ctx.fillStyle = `rgba(${(seed + i) % 255}, ${(i * 3) % 255}, ${(seed * i) % 255}, 0.2)`;
-    ctx.fill();
+async function loadAllMessages() {
+  try {
+    lunarMessages = await loadJSON('lunar.json');
+    astroMessages = await loadJSON('astrocart.json');
+    absurdMessages = await loadJSON('absurd.json');
+    ichingMessages = await loadJSON('iching.json');
+    startButton.disabled = false; // Enable once all loaded
+    messageContainer.textContent = 'sync breath';
+  } catch (error) {
+    messageContainer.textContent = 'Error loading messages. Try again later.';
+    console.error('Error loading JSON files:', error);
   }
 }
 
-function fadeInText(element) {
-  element.style.opacity = 1;
+function getMoonPhaseLabel() {
+  const now = new Date();
+  const synodicMonth = 29.53058867;
+  const newMoon = new Date('2025-07-21T18:17:00Z');
+  const daysSince = (now - newMoon) / (1000 * 60 * 60 * 24);
+  const currentPhase = (daysSince % synodicMonth) / synodicMonth;
+
+  if (currentPhase < 0.0625 || currentPhase >= 0.9375) return 'new_moon';
+  if (currentPhase < 0.1875) return 'waxing_crescent';
+  if (currentPhase < 0.3125) return 'first_quarter';
+  if (currentPhase < 0.4375) return 'waxing_gibbous';
+  if (currentPhase < 0.5625) return 'full_moon';
+  if (currentPhase < 0.6875) return 'waning_gibbous';
+  if (currentPhase < 0.8125) return 'last_quarter';
+  return 'waning_crescent';
 }
 
-function delay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
 }
 
-async function runBreathLoop() {
+function pickRandomKey(obj) {
+  const keys = Object.keys(obj);
+  return keys[Math.floor(Math.random() * keys.length)];
+}
+
+function getIchingKeyForToday() {
+  const today = new Date();
+  const startOfYear = new Date(today.getFullYear(), 0, 0);
+  const diff = today - startOfYear;
+  const oneDay = 1000 * 60 * 60 * 24;
+  const dayOfYear = Math.floor(diff / oneDay);
+  return ((dayOfYear % 64) + 1).toString();
+}
+function startBreathCycle() {
+  breathCount = 0;
   startButton.disabled = true;
-  messageContainer.innerHTML = "";
+  startButton.style.opacity = '0.4';
+  startButton.style.transform = 'scale(1)';
+  startButton.textContent = 'clearing...';
+  messageContainer.textContent = 'Take a clearing breath...';
+  messageContainer.classList.add('show');
 
-  const lunar = "Completion shines with quiet grace.";
-  const astro = "Follow your intuition in shadows.";
-  const iching = "The wise one acts without striving.";
-  const absurd = "Time is just a confused traveler.";
+  doClearingBreath();
+}
 
-  const finalMessage = [lunar, astro, iching, absurd];
-  generateVisual(finalMessage); // generate symbol early
+function doClearingBreath() {
+  startButton.style.transform = 'scale(1.2)';
+  startButton.textContent = '...in...';
 
-  await delay(1000);
-  messageContainer.innerHTML = `<div>🌬 Clearing breath...</div>`;
-  fadeInText(messageContainer);
-  await delay(2000);
+  setTimeout(() => {
+    startButton.style.transform = 'scale(1)';
+    startButton.textContent = '...out...';
 
-  const phases = ["inhale", "hold", "exhale"];
-  for (let i = 0; i < 3; i++) {
-    messageContainer.innerHTML = `<div>${phases[i]}...</div>`;
-    await delay(3000);
+    setTimeout(() => {
+      breathCount = 0;
+      messageContainer.textContent = 'align breath';
+      doBreath(); // Begin main cycle
+    }, 4000);
+
+  }, 4000);
+}
+
+function doBreath() {
+  if (breathCount >= totalBreaths) {
+    displayMessages();
+    return;
   }
 
-  // Show final message
-  messageContainer.innerHTML = `
-    <div>${lunar}</div>
-    <div>${astro}</div>
-    <div>${iching}</div>
-    <div><span class="underline">${absurd}</span></div>
-  `;
-  fadeInText(messageContainer);
+  startButton.style.transform = 'scale(1.2)';
+  startButton.textContent = '...in...';
 
-  // Re-enable start button
+  setTimeout(() => {
+    startButton.style.transform = 'scale(1)';
+    startButton.textContent = '...out...';
+
+    setTimeout(() => {
+      breathCount++;
+      doBreath();
+    }, 4000);
+
+  }, 4000);
+}
+
+/* function startBreathCycle() {
+  breathCount = 0;
+  startButton.disabled = true;
+  startButton.style.opacity = '0.9';
+  startButton.textContent = '...in...';
+  messageContainer.textContent = '';
+  messageContainer.classList.remove('show'); // reset fade-in for message
+  doBreath();
+} */
+
+/* function doBreath() {
+  if (breathCount >= totalBreaths) {
+    displayMessages();
+    return;
+  }
+
+  startButton.style.transform = 'scale(1.2)';
+  startButton.textContent = '...in...';
+
+  setTimeout(() => {
+    startButton.style.transform = 'scale(1)';
+    startButton.textContent = '...out...';
+
+    setTimeout(() => {
+      breathCount++;
+      doBreath();
+    }, 4000);
+  }, 4000);
+} */
+
+function displayMessages() {
+  if (!lunarMessages || !astroMessages || !absurdMessages || !ichingMessages) {
+    messageContainer.textContent = 'Something went wrong. Please refresh.';
+    return;
+  }
+
+  const moonPhase = getMoonPhaseLabel();
+  const lunarMsg = pickRandom(lunarMessages[moonPhase]?.aligned || ['Moon is shy.']);
+  const astroKey = pickRandomKey(astroMessages);
+  const astroHint = astroMessages[astroKey]?.hint || 'The stars say nothing for now.';
+  const absurd = pickRandom(absurdMessages.absurd_reflections || ['Reality winks.']);
+
+  const ichingKey = getIchingKeyForToday();
+  let ichingMsg = "No hexagram today.";
+  if (ichingKey && ichingMessages[ichingKey]) {
+    const ichingData = ichingMessages[ichingKey];
+    ichingMsg = `${ichingData.name}: ${ichingData.direction}`;
+  }
+
+  messageContainer.innerHTML = `
+    <div>${lunarMsg}</div>
+    <div style="margin-top: 10px;">${astroHint}</div>
+    <div style="margin-top: 10px; font-weight: bold;">${ichingMsg}</div>
+    <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
+  `;
+
+  // Trigger fade-in
+  messageContainer.classList.add('show');
+
+  // Reset start button
+  startButton.textContent = 'now';
+  startButton.style.opacity = '0.9';
+  startButton.style.transform = 'scale(1)';
   startButton.disabled = false;
 }
 
-startButton.addEventListener("click", runBreathLoop);
+startButton.addEventListener('click', () => {
+  startBreathCycle();
+});
+
+loadAllMessages();

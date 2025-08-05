@@ -13,14 +13,14 @@ body {
 #container {
   text-align: center;
   max-width: 600px;
-  padding: 20px;
+  padding: 30px;
   z-index: 2;
 }
 
 #message-container {
   font-size: 1.2rem;
   min-height: 150px; /* prevents layout shift */
-  margin-bottom: 20px;
+  margin-bottom: 30px;
   opacity: 0;
   transition: opacity 3.5s ease-in-out;
 }

@@ -2,7 +2,6 @@ body {
   font-family: sans-serif;
   background-color: #f3f3f3;
   color: #333333;
-  /*letter-spacing: 1.2rem;*/
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -18,7 +17,7 @@ body {
 }
 
 #message-container {
-  font-size: 1rem;
+  font-size: 1.2rem;
   letter-spacing: 1.2rem;
   min-height: 150px; /* prevents layout shift */
   margin-bottom: 20px;

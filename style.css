@@ -1,74 +1,47 @@
-html, body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  overflow: hidden;
+body {
   font-family: sans-serif;
-  background-color: #f8f8f8;
-  color: #222;
-}
-
-#background-canvas {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
+  background-color: #f3f3f3;
+  color: #121212;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  margin: 0;
 }
 
 #container {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
   text-align: center;
+  max-width: 600px;
   padding: 20px;
-  box-sizing: border-box;
 }
 
 #message-container {
   font-size: 1.2rem;
+  min-height: 150px; /* prevents layout shift */
   margin-bottom: 20px;
-  max-width: 90vw;
-  transition: opacity 2s ease-in-out;
+  opacity: 0;
+  transition: opacity 3.5s ease-in-out;
 }
 
-#message-container span.underline {
-  display: inline-block;
-  position: relative;
-  cursor: pointer;
+#message-container.show {
+  opacity: 1;
 }
 
-#message-container span.underline::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -3px;
-  width: 100%;
-  height: 2px;
-  background: #222;
-  transform: scaleX(0);
-  transition: transform 0.5s ease;
-  transform-origin: left;
-}
-
-#message-container span.underline:hover::after {
-  transform: scaleX(1);
-}
-
-#start-button {
-  padding: 0;
-  margin-top: 30px;
+button {
+  padding: 0px 0px;
+  margin: 30px;
   font-size: 1.2rem;
   cursor: pointer;
   width: 120px;
   height: 120px;
+  /* line-height: 120px; */ /* centers text vertically */
   border-radius: 50%;
-  border: none;
-  color: #121212;
+  border-style: solid;
+  border-color: #fff69c;
+  border-width: 0.9rem;
+  color: #fff69c;
   background-color: #ffcc33;
   opacity: 0.9;
-  transition: transform 0.5s ease, opacity 0.5s ease;
+  transition: transform 3.5s ease-in-out, opacity 3.5s ease-in-out;
 }

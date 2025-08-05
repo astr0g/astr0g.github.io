@@ -86,7 +86,7 @@ function doClearingBreath() {
 
     setTimeout(() => {
       breathCount = 0;
-      messageContainer.textContent = 'breathe';
+      messageContainer.textContent = 'b r e a t h e';
       doBreath(); // Begin main cycle
     }, 4000);
 
@@ -100,11 +100,11 @@ function doBreath() {
   }
 
   startButton.style.transform = 'scale(1.2)';
-  startButton.textContent = 'in';
+  startButton.textContent = '...in...';
 
   setTimeout(() => {
     startButton.style.transform = 'scale(1)';
-    startButton.textContent = 'out';
+    startButton.textContent = '...out...';
 
     setTimeout(() => {
       breathCount++;

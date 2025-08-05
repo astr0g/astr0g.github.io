@@ -1,80 +1,83 @@
-body {
-  font-family: sans-serif;
-  background-color: #f6f6f6;
+/* Mobile-first styles */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  background: #f6f6f6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   color: #121212;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+}
+
+#fractal-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
   height: 100vh;
-  margin: 60px;
+  pointer-events: none; /* so clicks pass through */
+  z-index: 0;
+  background: white;
+  opacity: 0.15;
+  transition: opacity 1s ease;
 }
 
 #container {
-  text-align: center;
-  max-width: 600px;
-  padding: 20px;
-  z-index: 2;
-}
-
-#message-container {
-  font-size: 1.2rem;
-  min-height: 150px; /* prevents layout shift */
-  margin-bottom: 30px;
-  opacity: 0;
-  transition: opacity 3.5s ease-in-out;
+  position: relative;
+  z-index: 10;
+  max-width: 90vw;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-height: 100vh;
+  justify-content: center;
+  text-align: center;
+}
+
+#start-button {
+  font-size: 1.5rem;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 0.5rem solid #dedede;
+  background-color: #dedede;
+  cursor: pointer;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  margin-bottom: 2rem;
+  user-select: none;
+}
+
+#start-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#message-container {
+  font-size: 1.1rem;
+  line-height: 1.5;
+  max-width: 400px;
+  color: #121212;
+  opacity: 0;
+  transition: opacity 3s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-height: 150px;
+  user-select: none;
 }
 
 #message-container.show {
   opacity: 1;
 }
 
-/* Each line in the message separated nicely */
-#message-container > div {
-  margin: 8px 0;
-}
-
-/* Absurd line styling */
 .absurd-line {
   font-style: italic;
-  color: #121212;
-  margin-top: 20px;
-  user-select: none;
-}
-
-button {
-  padding: 30px;
-  margin: 30px;
-  font-size: 1.2rem;
-  cursor: pointer;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  border-style: solid;
-  border-color: #f9f9f9;
-  border-width: 0.6rem;
-  background-color: #dedede;
-  opacity: 1;
-  transition: transform 3.5s ease-in-out, opacity 3.5s ease-in-out;
-  z-index: 2;
-}
-
-#fractal-canvas {
-  margin: 0 auto;
-  display: block;
-  width: 450px;
-  height: 450px;
-  background-color: #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 0 12px rgba(0,0,0,0.15);
-  opacity: 0;
-  transition: opacity 1.5s ease-in-out;
-  z-index: 1;
-}
-
-#fractal-canvas.visible {
-  opacity: 1;
+  margin-top: 1.5rem;
+  font-weight: 500;
+  color: #222;
 }

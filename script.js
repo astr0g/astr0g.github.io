@@ -86,7 +86,7 @@ function doClearingBreath() {
 
     setTimeout(() => {
       breathCount = 0;
-      messageContainer.textContent = 'focus for a three breath cycle';
+      messageContainer.textContent = 'b r e a t h e';
       messageContainer.classList.add('show');
       doBreath(); // Begin main cycle
     }, 4000);
@@ -186,3 +186,43 @@ startButton.addEventListener('click', () => {
 });
 
 loadAllMessages();
+
+
+function drawFractal(seedWord) {
+  const canvas = document.getElementById("fractal-canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.classList.add("visible");
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "#111";
+  ctx.lineWidth = 1;
+
+  function drawCircle(x, y, radius, depth) {
+    if (depth === 0 || radius < 1) return;
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.stroke();
+
+    const newRadius = radius * 0.5;
+    drawCircle(x + radius, y, newRadius, depth - 1);
+    drawCircle(x - radius, y, newRadius, depth - 1);
+    drawCircle(x, y + radius, newRadius, depth - 1);
+    drawCircle(x, y - radius, newRadius, depth - 1);
+  }
+
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+  drawCircle(centerX, centerY, 300, 4);
+
+  // Optionally incorporate seedWord into future fractal growth here
+}
+
+function downloadFractal() {
+  const canvas = document.getElementById("fractal-canvas");
+  const link = document.createElement("a");
+  link.download = "your-fractal.jpg";
+  link.href = canvas.toDataURL("image/jpeg", 1.0);
+  link.click();
+}
+

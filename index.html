@@ -3,23 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>breath</title>
+  <title>anek.one</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  
-  <canvas id="fractal-canvas" width="1920" height="1920"></canvas>
-<div id="seed-selection" style="display: none;">
-  <p>Choose your seed:</p>
-  <button id="seed-subject">Seed Action</button>
-  <button id="seed-object">Seed Concept</button>
-</div>
-
   <div id="container">
     <button id="start-button">now</button>
-    <!-- <button onclick="downloadFractal()">save image</button> -->
-    <div id="message-container"></div> <!-- Now used only for final message -->
-    <!-- <div id="seed-selection-container" style="display:none;"></div> -->
+    <div id="message-container"></div> <!-- final messages shown here -->
+    <canvas id="fractal-canvas" width="450" height="450"></canvas>
+    <div id="seed-selection-container" style="display:none;"></div>
   </div>
   <script src="script.js"></script>
 </body>

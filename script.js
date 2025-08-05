@@ -180,7 +180,7 @@ function displayMessages() {
   startButton.style.transform = 'scale(1)';
   startButton.disabled = false;
 
-  const absurdLine = finalMessage[0]; // Assuming this is the absurd reflection
+  const absurdLine = absurd[0]; // Assuming this is the absurd reflection
   if (absurdLine && absurdLine.includes(" ")) {
   const [subject, ...rest] = absurdLine.split(" ");
   const object = rest.join(" ");

@@ -137,27 +137,14 @@ function displayMessages() {
     ichingMsg = `${ichingData.name}: ${ichingData.direction}`;
   }
 
-  // Split absurd into two segments: subject and object
-  const absurdWords = absurd.split(" ");
-  const subjectWord = absurdWords[0] || "";
-  const objectWord = absurdWords.slice(1).join(" ") || "";
-
-  const absurdHtml = `
-    <div style="margin-top: 20px; font-style: italic;">
-      <span class="absurd-segment" onclick="handleSeedSelection('${subjectWord}')">${subjectWord}</span>
-      <span> </span>
-      <span class="absurd-segment" onclick="handleSeedSelection('${objectWord}')">${objectWord}</span>
-    </div>
-  `;
-
+  // Build message lines with spacing
   messageContainer.innerHTML = `
     <div>${lunarMsg}</div>
-    <div style="margin-top: 10px;">${astroHint}</div>
-    <div style="margin-top: 10px; font-weight: bold;">${ichingMsg}</div>
-    ${absurdHtml}
+    <div>${astroHint}</div>
+    <div style="font-weight: bold;">${ichingMsg}</div>
+    <div class="absurd-line">${absurd}</div>
   `;
 
-  // Trigger fade-in
   messageContainer.classList.add('show');
 
   // Reset start button
@@ -166,9 +153,25 @@ function displayMessages() {
   startButton.style.transform = 'scale(1)';
   startButton.disabled = false;
 
-  // Clear canvas and hide initially
+  // Clear canvas before drawing
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   canvas.classList.remove("visible");
+
+  // Auto-generate fractal based on absurd line seed word
+  autoGenerateFromAbsurd(absurd);
+}
+
+function autoGenerateFromAbsurd(absurdLine) {
+  if (!absurdLine) return;
+
+  const words = absurdLine.split(" ");
+  const subject = words[0];
+  const object = words.slice(1).join(" ");
+
+  // Randomly pick subject or object as seed (50/50)
+  const seedWord = Math.random() < 0.5 ? subject : object;
+
+  drawFractal(seedWord);
 }
 
 startButton.addEventListener('click', () => {
@@ -176,10 +179,6 @@ startButton.addEventListener('click', () => {
 });
 
 loadAllMessages();
-
-function handleSeedSelection(seedWord) {
-  drawFractal(seedWord);
-}
 
 function drawFractal(seedWord) {
   canvas.classList.add("visible");
@@ -191,7 +190,6 @@ function drawFractal(seedWord) {
   let color = "#111";
   let symmetry = 4;
 
-  // Transformations based on seed
   if (seedWord) {
     const word = seedWord.toLowerCase();
     if (["light", "clarity", "sun", "truth"].includes(word)) {
@@ -210,7 +208,6 @@ function drawFractal(seedWord) {
       depth = 3;
       symmetry = 6;
     } else {
-      // For unknown seeds, use a random palette
       const colors = ["#aa00ff", "#00bfa5", "#ff4081", "#ff6f00"];
       color = colors[Math.floor(Math.random() * colors.length)];
     }

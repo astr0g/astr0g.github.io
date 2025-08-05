@@ -7,31 +7,46 @@ body {
   align-items: center;
   justify-content: center;
   height: 100vh;
-  margin: 30px;
+  margin: 0;
 }
 
 #container {
   text-align: center;
   max-width: 600px;
-  padding: 30px;
-  margin: 30px;
+  padding: 20px;
   z-index: 2;
 }
 
 #message-container {
   font-size: 1.2rem;
   min-height: 150px; /* prevents layout shift */
-  margin: 30px;
+  margin-bottom: 30px;
   opacity: 0;
   transition: opacity 3.5s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 #message-container.show {
   opacity: 1;
 }
 
+/* Each line in the message separated nicely */
+#message-container > div {
+  margin: 8px 0;
+}
+
+/* Absurd line styling */
+.absurd-line {
+  font-style: italic;
+  color: #121212;
+  margin-top: 20px;
+  user-select: none;
+}
+
 button {
-  padding: 0px 0px;
+  padding: 0;
   margin: 30px;
   font-size: 1.2rem;
   cursor: pointer;
@@ -48,49 +63,18 @@ button {
 }
 
 #fractal-canvas {
-  position: fixed;
-  top: 75%;
-  left: 50%;
+  margin: 0 auto;
+  display: block;
   width: 450px;
   height: 450px;
   background-color: #ffffff;
-  transform: translate(-50%, -50%);
-  z-index: 1; /* below buttons and text */
-  opacity: 0;
-  transition: opacity 1.5s ease-in-out;
   border-radius: 10px;
   box-shadow: 0 0 12px rgba(0,0,0,0.15);
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+  z-index: 1;
 }
 
 #fractal-canvas.visible {
   opacity: 1;
-}
-
-/* Absurd line clickable segments with underline hover */
-
-.absurd-segment {
-  position: relative;
-  cursor: pointer;
-  color: #121212;
-  transition: color 0.3s ease;
-  user-select: none;
-}
-
-.absurd-segment::after {
-  content: "";
-  position: absolute;
-  width: 0;
-  height: 2px;
-  bottom: -3px;
-  left: 0;
-  background-color: #0077be;
-  transition: width 0.3s ease;
-}
-
-.absurd-segment:hover {
-  color: #0077be;
-}
-
-.absurd-segment:hover::after {
-  width: 100%;
 }

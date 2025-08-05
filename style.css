@@ -7,7 +7,7 @@ body {
   align-items: center;
   justify-content: center;
   height: 100vh;
-  margin: 0;
+  margin: 60px;
 }
 
 #container {
@@ -46,7 +46,7 @@ body {
 }
 
 button {
-  padding: 0;
+  padding: 30px;
   margin: 30px;
   font-size: 1.2rem;
   cursor: pointer;

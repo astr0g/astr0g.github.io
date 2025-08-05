@@ -1,7 +1,7 @@
 body {
   font-family: sans-serif;
-  background-color: #f6f6f6;
-  color: #333333;
+  background-color: #fff;
+  color: #000;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37,11 +37,11 @@ button {
   height: 120px;
   /* line-height: 120px; */ /* centers text vertically */
   border-radius: 50%;
-  border-style: solid;
+  /*border-style: solid;
   border-color: #666;
-  border-width: 0rem;
-  color: #ccc;
-  background-color: #e6e6e6;
+  border-width: 0rem;*/
+  color: #333;
+  background-color: #f9f9f9;
   opacity: 0.9;
   transition: transform 3.5s ease-in-out, opacity 3.5s ease-in-out;
 }

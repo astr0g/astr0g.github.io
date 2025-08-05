@@ -3,8 +3,6 @@ const totalBreaths = 3;
 
 const messageContainer = document.getElementById('message-container');
 const startButton = document.getElementById('start-button');
-const canvas = document.getElementById("fractal-canvas");
-const ctx = canvas.getContext("2d");
 
 let lunarMessages = null;
 let astroMessages = null;
@@ -66,14 +64,13 @@ function getIchingKeyForToday() {
   const dayOfYear = Math.floor(diff / oneDay);
   return ((dayOfYear % 64) + 1).toString();
 }
-
 function startBreathCycle() {
   breathCount = 0;
   startButton.disabled = true;
   startButton.style.opacity = '0.4';
   startButton.style.transform = 'scale(1)';
-  startButton.textContent = 'clearing';
-  messageContainer.textContent = 'a clearing breath';
+  startButton.textContent = 'clearing...';
+  messageContainer.textContent = 'Take a clearing breath...';
   messageContainer.classList.add('show');
 
   doClearingBreath();
@@ -89,8 +86,7 @@ function doClearingBreath() {
 
     setTimeout(() => {
       breathCount = 0;
-      messageContainer.textContent = 'b r e a t h e';
-      messageContainer.classList.add('show');
+      messageContainer.textContent = 'align breath';
       doBreath(); // Begin main cycle
     }, 4000);
 
@@ -118,6 +114,36 @@ function doBreath() {
   }, 4000);
 }
 
+/* function startBreathCycle() {
+  breathCount = 0;
+  startButton.disabled = true;
+  startButton.style.opacity = '0.9';
+  startButton.textContent = '...in...';
+  messageContainer.textContent = '';
+  messageContainer.classList.remove('show'); // reset fade-in for message
+  doBreath();
+} */
+
+/* function doBreath() {
+  if (breathCount >= totalBreaths) {
+    displayMessages();
+    return;
+  }
+
+  startButton.style.transform = 'scale(1.2)';
+  startButton.textContent = '...in...';
+
+  setTimeout(() => {
+    startButton.style.transform = 'scale(1)';
+    startButton.textContent = '...out...';
+
+    setTimeout(() => {
+      breathCount++;
+      doBreath();
+    }, 4000);
+  }, 4000);
+} */
+
 function displayMessages() {
   if (!lunarMessages || !astroMessages || !absurdMessages || !ichingMessages) {
     messageContainer.textContent = 'Something went wrong. Please refresh.';
@@ -134,17 +160,17 @@ function displayMessages() {
   let ichingMsg = "No hexagram today.";
   if (ichingKey && ichingMessages[ichingKey]) {
     const ichingData = ichingMessages[ichingKey];
-    ichingMsg = `${ichingData.name}: ${ichingData.direction}`;
+    ichingMsg = ${ichingData.name}: ${ichingData.direction};
   }
 
-  // Build message lines with spacing
-  messageContainer.innerHTML = `
+  messageContainer.innerHTML = 
     <div>${lunarMsg}</div>
-    <div>${astroHint}</div>
-    <div style="font-weight: bold;">${ichingMsg}</div>
-    <div class="absurd-line">${absurd}</div>
-  `;
+    <div style="margin-top: 10px;">${astroHint}</div>
+    <div style="margin-top: 10px; font-weight: bold;">${ichingMsg}</div>
+    <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
+  ;
 
+  // Trigger fade-in
   messageContainer.classList.add('show');
 
   // Reset start button
@@ -152,89 +178,10 @@ function displayMessages() {
   startButton.style.opacity = '0.9';
   startButton.style.transform = 'scale(1)';
   startButton.disabled = false;
-
-  // Clear canvas before drawing
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  canvas.classList.remove("visible");
-
-  // Auto-generate fractal based on absurd line seed word
-  autoGenerateFromAbsurd(absurd);
-}
-
-function autoGenerateFromAbsurd(absurdLine) {
-  if (!absurdLine) return;
-
-  const words = absurdLine.split(" ");
-  const subject = words[0];
-  const object = words.slice(1).join(" ");
-
-  // Randomly pick subject or object as seed (50/50)
-  const seedWord = Math.random() < 0.5 ? subject : object;
-
-  drawFractal(seedWord);
 }
 
 startButton.addEventListener('click', () => {
   startBreathCycle();
 });
 
-loadAllMessages();
-
-function drawFractal(seedWord) {
-  canvas.classList.add("visible");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  // Default Parameters
-  let baseRadius = 120;
-  let depth = 4;
-  let color = "#111";
-  let symmetry = 4;
-
-  if (seedWord) {
-    const word = seedWord.toLowerCase();
-    if (["light", "clarity", "sun", "truth"].includes(word)) {
-      color = "#ffd700"; // golden
-      depth = 5;
-    } else if (["shadow", "grief", "loss", "silence"].includes(word)) {
-      color = "#444";
-      baseRadius = 100;
-      symmetry = 3;
-    } else if (["flow", "breath", "water", "time"].includes(word)) {
-      color = "#0077be"; // blue
-      baseRadius = 110;
-      symmetry = 5;
-    } else if (["fire", "rage", "spark", "action"].includes(word)) {
-      color = "#cc3300"; // red
-      depth = 3;
-      symmetry = 6;
-    } else {
-      const colors = ["#aa00ff", "#00bfa5", "#ff4081", "#ff6f00"];
-      color = colors[Math.floor(Math.random() * colors.length)];
-    }
-  }
-
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.2;
-
-  function drawCircle(x, y, radius, currentDepth) {
-    if (currentDepth === 0 || radius < 1) return;
-
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, 2 * Math.PI);
-    ctx.stroke();
-
-    const angleStep = (2 * Math.PI) / symmetry;
-    const newRadius = radius * 0.5;
-
-    for (let i = 0; i < symmetry; i++) {
-      const angle = i * angleStep;
-      const newX = x + radius * Math.cos(angle);
-      const newY = y + radius * Math.sin(angle);
-      drawCircle(newX, newY, newRadius, currentDepth - 1);
-    }
-  }
-
-  const centerX = canvas.width / 2;
-  const centerY = canvas.height / 2;
-  drawCircle(centerX, centerY, baseRadius, depth);
-}
+loadAllMessages();   

@@ -90,3 +90,12 @@ button {
   font-size: 1.1rem;
   margin-bottom: 12px;
 }
+
+.seed-select {
+  font-weight: bold;
+  transition: color 0.3s ease;
+}
+.seed-select:hover {
+  color: #444;
+  cursor: pointer;
+}

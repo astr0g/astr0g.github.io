@@ -254,11 +254,11 @@ function drawFractal(seedWord) {
   drawCircle(centerX, centerY, baseRadius, depth);
 }
 
-function downloadFractal() {
+/* function downloadFractal() {
   const canvas = document.getElementById("fractal-canvas");
   const link = document.createElement("a");
   link.download = "your-fractal.jpg";
   link.href = canvas.toDataURL("image/jpeg", 1.0);
   link.click();
-}
+} */
 

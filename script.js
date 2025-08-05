@@ -114,7 +114,7 @@ function doBreath() {
   }, 4000);
 }
 
-//function startBreathCycle() {
+/* function startBreathCycle() {
   breathCount = 0;
   startButton.disabled = true;
   startButton.style.opacity = '0.9';
@@ -122,9 +122,9 @@ function doBreath() {
   messageContainer.textContent = '';
   messageContainer.classList.remove('show'); // reset fade-in for message
   doBreath();
-}//
+} */
 
-//function doBreath() {
+/* function doBreath() {
   if (breathCount >= totalBreaths) {
     displayMessages();
     return;
@@ -142,7 +142,7 @@ function doBreath() {
       doBreath();
     }, 4000);
   }, 4000);
-}//
+} */
 
 function displayMessages() {
   if (!lunarMessages || !astroMessages || !absurdMessages || !ichingMessages) {

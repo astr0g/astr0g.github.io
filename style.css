@@ -38,9 +38,9 @@ button {
   /* line-height: 120px; */ /* centers text vertically */
   border-radius: 50%;
   border-style: solid;
-  border-color: #ffbb00;
-  border-width: 1.2rem;
-  color: #ffbb00;
+  border-color: #ffaa00;
+  border-width: 0.9rem;
+  color: #ffaa00;
   background-color: #ffcc33;
   opacity: 0.9;
   transition: transform 3.5s ease-in-out, opacity 3.5s ease-in-out;

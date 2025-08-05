@@ -45,3 +45,19 @@ button {
   opacity: 1;
   transition: transform 3.5s ease-in-out, opacity 3.5s ease-in-out;
 }
+
+#fractal-canvas {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 1920px;
+  height: 1920px;
+  transform: translate(-50%, -50%);
+  z-index: -1; /* Keeps canvas in the background */
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+}
+
+#fractal-canvas.visible {
+  opacity: 1;
+}

@@ -50,8 +50,8 @@ button {
   position: fixed;
   top: 50%;
   left: 50%;
-  width: 1920px;
-  height: 1920px;
+  width: 450px;
+  height: 450px;
   background-color: #ffffff;
   transform: translate(-50%, -50%);
   z-index: -1; /* Keeps canvas in the background */

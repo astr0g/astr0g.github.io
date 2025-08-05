@@ -48,54 +48,22 @@ button {
 
 #fractal-canvas {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 450px;
-  height: 450px;
-  background-color: #ffffff;
-  transform: translate(-50%, -50%);
-  z-index: -1; /* Keeps canvas in the background */
-  opacity: 0;
-  transition: opacity 1.5s ease-in-out;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1; /* Make it background */
+  display: none;
 }
 
-#fractal-canvas.visible {
-  opacity: 1;
-}
-
-#seed-selection-container {
-  margin-top: 20px;
-  justify-content: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.seed-button {
-  background-color: #fff;
-  border: 2px solid #222;
-  border-radius: 8px;
-  padding: 10px 16px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.seed-button:hover {
-  background-color: #eee;
-}
-
-.seed-text {
-  width: 100%;
+#seed-selection {
   text-align: center;
-  font-size: 1.1rem;
-  margin-bottom: 12px;
+  margin-top: 20px;
 }
 
-.seed-select {
-  font-weight: bold;
-  transition: color 0.3s ease;
-}
-.seed-select:hover {
-  color: #444;
+#seed-selection button {
+  margin: 10px;
+  padding: 10px 20px;
+  font-size: 1rem;
   cursor: pointer;
 }

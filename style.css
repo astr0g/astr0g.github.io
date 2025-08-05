@@ -38,8 +38,8 @@ button {
   /* line-height: 120px; */ /* centers text vertically */
   border-radius: 50%;
   border-style: solid;
-  border-color: #e3e3e3;
-  border-width: 15px;
+  border-color: #ffcc00;
+  border-width: 1.2rem;
   color: #000000;
   background-color: #ffcc33;
   opacity: 0.9;

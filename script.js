@@ -64,6 +64,7 @@ function getIchingKeyForToday() {
   const dayOfYear = Math.floor(diff / oneDay);
   return ((dayOfYear % 64) + 1).toString();
 }
+
 function startBreathCycle() {
   breathCount = 0;
   startButton.disabled = true;
@@ -115,36 +116,6 @@ function doBreath() {
   }, 4000);
 }
 
-/* function startBreathCycle() {
-  breathCount = 0;
-  startButton.disabled = true;
-  startButton.style.opacity = '0.9';
-  startButton.textContent = '...in...';
-  messageContainer.textContent = '';
-  messageContainer.classList.remove('show'); // reset fade-in for message
-  doBreath();
-} */
-
-/* function doBreath() {
-  if (breathCount >= totalBreaths) {
-    displayMessages();
-    return;
-  }
-
-  startButton.style.transform = 'scale(1.2)';
-  startButton.textContent = '...in...';
-
-  setTimeout(() => {
-    startButton.style.transform = 'scale(1)';
-    startButton.textContent = '...out...';
-
-    setTimeout(() => {
-      breathCount++;
-      doBreath();
-    }, 4000);
-  }, 4000);
-} */
-
 function displayMessages() {
   if (!lunarMessages || !astroMessages || !absurdMessages || !ichingMessages) {
     messageContainer.textContent = 'Something went wrong. Please refresh.';
@@ -168,7 +139,7 @@ function displayMessages() {
     <div>${lunarMsg}</div>
     <div style="margin-top: 10px;">${astroHint}</div>
     <div style="margin-top: 10px; font-weight: bold;">${ichingMsg}</div>
-    <div style="margin-top: 20px; font-style: italic;">${absurd}</div>
+    <div id="absurd-line" style="margin-top: 20px; font-style: italic; cursor: pointer;" title="Click to seed fractal">${absurd}</div>
   `;
 
   // Trigger fade-in
@@ -180,8 +151,11 @@ function displayMessages() {
   startButton.style.transform = 'scale(1)';
   startButton.disabled = false;
 
-  // Activate canvas fractal and seed options
-  prepareFractalAndSeedSelection(lunarMsg, astroHint, ichingMsg, absurd);
+  // Attach click to absurd line for fractal seed
+  const absurdLineEl = document.getElementById("absurd-line");
+  absurdLineEl.addEventListener("click", () => {
+    handleAbsurdSeed(absurd);
+  });
 }
 
 startButton.addEventListener('click', () => {
@@ -190,66 +164,61 @@ startButton.addEventListener('click', () => {
 
 loadAllMessages();
 
-function generateInitialFractal(context, seedWords) {
-  context.clearRect(0, 0, 1920, 1920);
-  context.fillStyle = "black";
-  context.fillRect(0, 0, 1920, 1920);
-  context.strokeStyle = "white";
+function handleAbsurdSeed(absurdLine) {
+  // Parse first word as subject and rest as object
+  if (!absurdLine || !absurdLine.includes(" ")) return;
 
-  seedWords.forEach((word, i) => {
-    const angle = i * (Math.PI * 2 / seedWords.length);
-    const radius = 300 + i * 50;
-    const x = 960 + Math.cos(angle) * radius;
-    const y = 960 + Math.sin(angle) * radius;
-    context.beginPath();
-    context.arc(x, y, 30, 0, 2 * Math.PI);
-    context.stroke();
-    context.fillStyle = `hsl(${i * 60}, 100%, 70%)`;
-    context.fill();
-    context.font = "20px sans-serif";
-    context.fillStyle = "white";
-    context.fillText(word, x - 20, y + 5);
-  });
+  const [subject, ...rest] = absurdLine.split(" ");
+  const object = rest.join(" ");
+
+  // Randomly seed using subject or object depending on a simple random toggle
+  const seedWord = Math.random() < 0.5 ? subject : object;
+
+  drawSacredGeometry(seedWord);
 }
 
-function transformFractal(context, seed) {
-  // Basic transformation - add swirl with seed hash
-  const hash = [...seed].reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  for (let i = 0; i < 200; i++) {
-    const angle = i * 0.2;
-    const radius = i * 5;
-    const x = 960 + Math.cos(angle + hash) * radius;
-    const y = 960 + Math.sin(angle + hash) * radius;
-    context.beginPath();
-    context.arc(x, y, 2, 0, 2 * Math.PI);
-    context.fillStyle = `hsl(${(hash + i) % 360}, 100%, 60%)`;
-    context.fill();
+function drawSacredGeometry(seedWord) {
+  const canvas = document.getElementById("fractal-canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.classList.add("visible");
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "#121212"; // crisp black lines
+  ctx.lineWidth = 1.5;
+
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+
+  // Base parameters influenced by seed word length and first char code
+  const baseRadius = 100 + (seedWord.length * 5);
+  const petals = (seedWord.charCodeAt(0) % 6) + 5; // between 5 and 10 petals
+  const layers = 4;
+
+  // Draw circle helper
+  function drawCircle(x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+
+  // Draw petal shape helper
+  function drawPetal(cx, cy, r, angle) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + r * Math.cos(angle - Math.PI / petals), cy + r * Math.sin(angle - Math.PI / petals));
+    ctx.lineTo(cx + r * Math.cos(angle + Math.PI / petals), cy + r * Math.sin(angle + Math.PI / petals));
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  // Draw concentric circles with petals
+  for(let layer = 0; layer < layers; layer++) {
+    const radius = baseRadius * (1 - layer * 0.18);
+    drawCircle(centerX, centerY, radius);
+
+    for(let i = 0; i < petals; i++) {
+      const angle = (2 * Math.PI / petals) * i;
+      drawPetal(centerX, centerY, radius, angle);
+    }
   }
 }
-
-function prepareFractalAndSeedSelection(lunarMsg, astroHint, ichingMsg, absurd) {
-  const canvas = document.getElementById('fractal-canvas');
-  const ctx = canvas.getContext('2d');
-  canvas.style.display = 'block';
-
-  const seedWords = [lunarMsg, astroHint, ichingMsg];
-  generateInitialFractal(ctx, seedWords);
-
-  const seedSelection = document.getElementById('seed-selection');
-  seedSelection.style.display = 'block';
-
-  const absurdParts = absurd.split(" ");
-  const seedSubject = absurdParts.slice(0, Math.floor(absurdParts.length / 2)).join(" ");
-  const seedObject = absurdParts.slice(Math.floor(absurdParts.length / 2)).join(" ");
-
-  document.getElementById('seed-subject').onclick = () => {
-    transformFractal(ctx, seedSubject);
-    seedSelection.style.display = 'none';
-  };
-  document.getElementById('seed-object').onclick = () => {
-    transformFractal(ctx, seedObject);
-    seedSelection.style.display = 'none';
-  };
-}
-
-

@@ -179,6 +179,13 @@ function displayMessages() {
   startButton.style.opacity = '0.9';
   startButton.style.transform = 'scale(1)';
   startButton.disabled = false;
+
+  const absurdLine = finalMessage[0]; // Assuming this is the absurd reflection
+  if (absurdLine && absurdLine.includes(" ")) {
+  const [subject, ...rest] = absurdLine.split(" ");
+  const object = rest.join(" ");
+  showSeedSelection(subject, object);
+  }
 }
 
 startButton.addEventListener('click', () => {
@@ -186,6 +193,23 @@ startButton.addEventListener('click', () => {
 });
 
 loadAllMessages();
+
+function showSeedSelection(subject, object) {
+  const container = document.getElementById("seed-selection-container");
+  container.innerHTML = `
+    <div class="seed-text">Choose your seed:</div>
+    <button class="seed-button" onclick="handleSeedSelection('${subject}')">${subject}</button>
+    <button class="seed-button" onclick="handleSeedSelection('${object}')">${object}</button>
+  `;
+  container.style.display = "flex";
+}
+
+function handleSeedSelection(seedWord) {
+  document.getElementById("seed-selection-container").style.display = "none";
+  drawFractal(seedWord);
+}
+
+
 
 drawFractal(selectedSeedWord);
 

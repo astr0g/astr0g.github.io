@@ -86,7 +86,8 @@ function doClearingBreath() {
 
     setTimeout(() => {
       breathCount = 0;
-      messageContainer.textContent = 'align breath';
+      messageContainer.textContent = 'breathe';
+      messageContainer.classList.add('show');
       doBreath(); // Begin main cycle
     }, 4000);
 

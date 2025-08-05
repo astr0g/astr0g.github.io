@@ -69,8 +69,8 @@ function startBreathCycle() {
   startButton.disabled = true;
   startButton.style.opacity = '0.4';
   startButton.style.transform = 'scale(1)';
-  startButton.textContent = 'clearing...';
-  messageContainer.textContent = 'Take a clearing breath...';
+  startButton.textContent = 'clearing';
+  messageContainer.textContent = 'a clearing breath';
   messageContainer.classList.add('show');
 
   doClearingBreath();
@@ -86,7 +86,7 @@ function doClearingBreath() {
 
     setTimeout(() => {
       breathCount = 0;
-      messageContainer.textContent = 'breathe';
+      messageContainer.textContent = 'focus for a three breath cycle';
       messageContainer.classList.add('show');
       doBreath(); // Begin main cycle
     }, 4000);

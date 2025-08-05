@@ -35,12 +35,12 @@ button {
   cursor: pointer;
   width: 120px;
   height: 120px;
-  line-height: 120px; /* centers text vertically */
+  /* line-height: 120px; */ /* centers text vertically */
   border-radius: 50%;
   border: solid;
-  border-color: #ffcc00;
-  border-width:12px;
-  color: #222;
+  border-color: #e3e3e3;
+  border-width: 15px;
+  color: #000000;
   background-color: #ffcc33;
   opacity: 0.9;
   transition: transform 3.5s ease-in-out, opacity 3.5s ease-in-out;

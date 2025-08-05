@@ -211,7 +211,7 @@ function handleSeedSelection(seedWord) {
 
 
 
-drawFractal(selectedSeedWord);
+/* drawFractal(selectedSeedWord); */
 
 
 function drawFractal(seedWord) {

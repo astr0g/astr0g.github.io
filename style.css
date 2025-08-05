@@ -37,7 +37,7 @@ button {
   height: 120px;
   /* line-height: 120px; */ /* centers text vertically */
   border-radius: 50%;
-  border: solid;
+  border-style: solid;
   border-color: #e3e3e3;
   border-width: 15px;
   color: #000000;

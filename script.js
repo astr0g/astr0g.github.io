@@ -180,12 +180,49 @@ function displayMessages() {
   startButton.style.transform = 'scale(1)';
   startButton.disabled = false;
 
-  const absurdLine = absurd[0]; // Assuming this is the absurd reflection
-  if (absurdLine && absurdLine.includes(" ")) {
-  const [subject, ...rest] = absurdLine.split(" ");
-  const object = rest.join(" ");
-  showSeedSelection(subject, object);
-  }
+  const absurd = pickRandom(absurdMessages.absurd_reflections || ['Reality winks.']);
+const absurdLine = absurd[0]; // Full absurd line (e.g., "The moon dances / the dust listens.")
+let absurdHTML = "";
+
+if (absurdLine.includes(" / ")) {
+  const [subject, object] = absurdLine.split(" / ");
+  absurdHTML = `
+    <div style="margin-top: 20px; font-style: italic;">
+      <span class="seed-select" data-seed="${subject.trim()}">${subject.trim()}</span>
+      <span> / </span>
+      <span class="seed-select" data-seed="${object.trim()}">${object.trim()}</span>
+    </div>
+  `;
+} else {
+  absurdHTML = `<div style="margin-top: 20px; font-style: italic;">${absurdLine}</div>`;
+}
+
+messageContainer.innerHTML = `
+  <div>${lunarMsg}</div>
+  <div style="margin-top: 10px;">${astroHint}</div>
+  <div style="margin-top: 10px; font-weight: bold;">${ichingMsg}</div>
+  ${absurdHTML}
+`;
+
+messageContainer.classList.add('show');
+
+// Add click listeners for seed spans
+document.querySelectorAll(".seed-select").forEach(span => {
+  span.addEventListener("click", () => {
+    const seed = span.getAttribute("data-seed");
+    handleSeedSelection(seed);
+  });
+
+  span.addEventListener("mouseover", () => {
+    span.style.textDecoration = "underline";
+    span.style.cursor = "pointer";
+  });
+
+  span.addEventListener("mouseout", () => {
+    span.style.textDecoration = "none";
+  });
+});
+
 }
 
 startButton.addEventListener('click', () => {
